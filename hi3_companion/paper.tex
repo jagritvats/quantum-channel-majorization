@@ -1,9 +1,11 @@
 \documentclass[11pt,reqno]{amsart}
 
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage[margin=1.1in]{geometry}
@@ -86,7 +88,7 @@ Exact output majorization has a rich and subtle history, and careful attribution
 \item \textbf{Two-copy depolarizing channels ($q \ge 0$):} Prior to King~\cite{King2003}, \emph{Fujiwara and Hashizum\'e}~\cite{FujiwaraHashizume2002} proved exact output majorization~\eqref{eq:exact-maj} for $\cD_{q,d}^{\otimes 2}$ for all $d \ge 2$ and $q \in [0, 1]$, using it to deduce additivity of the two-copy Holevo capacity.
 \item \textbf{Bosonic Gaussian channels:} Mari, Giovannetti, and Holevo~\cite{MariGiovannettiHolevo2014} established exact majorization for phase-insensitive Gaussian channels.
 \item \textbf{Three-qubit depolarizing channels ($q \ge 0$) and spin alignment:} Alhejji and Knill~\cite{AlhejjiKnill2024} formulated the \emph{Strong Spin Alignment Conjecture} for sums of partial-trace marginals. In 2026, \emph{Song and Chen}~\cite{SongChen2026} disproved that conjecture via an incompatible three-qubit marginal counterexample, formulated a compatibility-constrained variant, and proved it for three qubits with arbitrary weights~\cite[Prop.~3, Eq.~(15)]{SongChen2026}. They do not derive output majorization for $\cD_{q,2}^{\otimes 3}$; that this follows from their Proposition~3 is observed in Section~\ref{sec:spinflip} below.
-\item \textbf{Approximate majorization and unital qubit channels:} Recently, \emph{Song, Wang, Tomamichel, and Fang}~\cite{SongWangTomamichelFang2026} conjectured exact majorization~\eqref{eq:exact-maj} for $\cD_{q,d}^{\otimes n}$ for all $n \ge 2$, $d \ge 2$, and $q \in [0, 1]$, and established an \emph{approximate} majorization theorem for both depolarizing channels and general unital qubit channels to obtain tight third-order classical capacity expansions. This left open whether approximate majorization for general unital qubit channels can be upgraded to exact majorization~\eqref{eq:exact-maj} (as holds for King's $p$-norm multiplicativity~\cite{King2002}).
+\item \textbf{Approximate majorization and unital qubit channels:} Recently, \emph{Song, Wang, To\-ma\-mi\-chel, and Fang}~\cite{SongWangTomamichelFang2026} conjectured exact majorization~\eqref{eq:exact-maj} for $\cD_{q,d}^{\otimes n}$ for all $n \ge 2$, $d \ge 2$, and $q \in [0, 1]$, and established an \emph{approximate} majorization theorem for both depolarizing channels and general unital qubit channels to obtain tight third-order classical capacity expansions. This left open whether approximate majorization for general unital qubit channels can be upgraded to exact majorization~\eqref{eq:exact-maj} (as holds for King's $p$-norm multiplicativity~\cite{King2002}).
 \end{itemize}
 
 \subsection{Summary of Main Results}
@@ -97,7 +99,7 @@ In this paper, we characterize exact majorization for $\Lambda^{\otimes n}$, $n 
 \caption{Landscape of exact output majorization: prior results versus contributions of this work.}
 \label{tab:overview}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
 \toprule
 Channel Class / Regime & Status & Source \\
 \midrule
@@ -207,7 +209,7 @@ S_2\!\left(\Lambda^{\otimes 2}(\ketbra{\psi_{\theta^*}}{\psi_{\theta^*}})\right)
 \;=\; \frac{1}{2} + \frac{s_1}{2}\sqrt{1 + \frac{(s_2^2 - s_3^2)^2}{4 s_1^2 - (s_2^2 + s_3^2)^2}}
 \;>\; \frac{1 + s_1}{2} \;=\; S_2^{\mathrm{prod}}(\Lambda^{\otimes 2}),
 \end{equation}
-independently of $\sgn(\det\Lambda)$. In particular, exact majorization fails even for strictly entanglement-breaking unital qubit channels, such as $\Lambda_{(2/5, 2/5, 0)}$ ($S_2 = \frac{1}{2} + \frac{1}{2\sqrt{6}} > \frac{7}{10}$).
+independently of $\sgn(\det\Lambda)$. In particular, exact majorization fails even for strictly en\-tan\-gle\-ment-break\-ing unital qubit channels, such as $\Lambda_{(2/5, 2/5, 0)}$ ($S_2 = \frac{1}{2} + \frac{1}{2\sqrt{6}} > \frac{7}{10}$).
 
 \item \emph{\textbf{Exact axisymmetric reduction ($s_2 = s_3$) and complete IFF characterization for $n \in \{2,3\}$:}} If $s_2 = s_3$, then up to local input/output unitaries, $\Lambda$ admits the exact factorization
 \begin{equation}
@@ -533,20 +535,24 @@ B_m(p) \;\ge\; Q + m C - \sum_{u=1}^d \bigl(\tilde{\alpha}_u |A_1| + \tilde{\bet
 \]
 where $\tilde{\alpha}_u := 1 + \alpha_u \in [1, d_2]$, $\tilde{\beta}_u := 1 + \beta_u \in [1, d_1]$, and $\tilde{\alpha}_u + \tilde{\beta}_u \le 2 + m - r \le m + 1$ (hence $\tilde{\alpha}_u \le m$). Thus
 \[
+\begin{aligned}
 \tilde{\alpha}_u |A_1| + \tilde{\beta}_u |A_2|
-\;=\; \tilde{\alpha}_u(|A_1| - |A_2|) + (\tilde{\alpha}_u + \tilde{\beta}_u)|A_2|
-\;\le\; \min(m, d_2)(|A_1| - |A_2|) + (m + 1)|A_2| \;=\; \Phi_-(m),
+&\;=\; \tilde{\alpha}_u(|A_1| - |A_2|) + (\tilde{\alpha}_u + \tilde{\beta}_u)|A_2|\\
+&\;\le\; \min(m, d_2)(|A_1| - |A_2|) + (m + 1)|A_2| \;=\; \Phi_-(m),
+\end{aligned}
 \]
 giving $B_m(p) \ge Q + m C - \Phi_-(m) = B_m(e_1)$.
 
 \item If $r = 0$, then $B_m(p) = m C - \sum_{u=1}^d (\alpha_u |A_1| + \beta_u |A_2|) p_u$ with $\alpha_u \le d_2 - 1$, $\beta_u \le d_1 - 1$, and $\alpha_u + \beta_u \le m$. Hence
 \[
+\begin{aligned}
 \alpha_u |A_1| + \beta_u |A_2|
-\;\le\; \min(m, d_2 - 1)(|A_1| - |A_2|) + m|A_2|
-\;=\; \begin{cases}
+&\;\le\; \min(m, d_2 - 1)(|A_1| - |A_2|) + m|A_2|\\
+&\;=\; \begin{cases}
 m |A_1|, & 1 \le m \le d_2 - 1, \\
 (d_2 - 1)|A_1| + (m + 1 - d_2)|A_2|, & d_2 \le m \le d_1 + d_2 - 1.
 \end{cases}
+\end{aligned}
 \]
 Comparing against $B_m(e_1) = Q + m C - \Phi_-(m)$ gives:
 \begin{itemize}[leftmargin=1.5em]

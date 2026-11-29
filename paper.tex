@@ -150,7 +150,7 @@ For every four-qubit state $\rho \in \mathcal{D}((\mathbb{C}^2)^{\otimes 4})$:
 For every four-qubit state $\rho$, $\Tr((T_1(\rho) - I_{16})_+) \le 3$; equivalently $T_1(\rho) \prec \diag(4, 1^4, 0^{11})$.
 \end{conjecture}
 
-Numerical optimization over pure four-qubit states (see the companion notebook \texttt{colab\_4qubit\_and\_wigner\_gpu.ipynb}) found no violation of Conjecture~\ref{conj:T1}; we have no proof.
+Numerical optimization over pure four-qubit states (see the companion notebook \texttt{colab\_\allowbreak 4qubit\_\allowbreak and\_\allowbreak wigner\_\allowbreak gpu.ipynb}) found no violation of Conjecture~\ref{conj:T1}; we have no proof.
 
 \section{A Decomposability Threshold for \texorpdfstring{$\Phi = T_2 - T_1$}{Phi = T2 - T1} (Conditional Interpretation)}\label{sec:werner-bell}
 
@@ -248,7 +248,10 @@ For every $n \ge 1$, $\|W_{|n\rangle}\|_{L^1} < \mathcal{A}_{1/2}(|n\rangle) = \
 \begin{proof}
 By radial symmetry, $\|W_{|n\rangle}\|_{L^1} = \frac{1}{2}\int_0^\infty e^{-u/2}|L_n(u)|\,\mathrm{d}u$, and $\mathcal{A}_{1/2}(|n\rangle) = \frac{2^n \Gamma(n/2+1)^2}{n!}$ by direct integration. Let $b_n := \mathcal{A}_{1/2}(|n\rangle)^2 / (n + \frac{1}{2})$. Then $\frac{b_{n+2}}{b_n} = \frac{(n+2)^2(2n+1)}{(n+1)^2(2n+5)} < 1$ because $(n+1)^2(2n+5) - (n+2)^2(2n+1) = 1$, so $(b_n)$ decreases along each parity class to its Wallis limit $\frac{\pi}{2}$, whence $\mathcal{A}_{1/2}(|n\rangle)^2 > \frac{\pi}{2}(n + \frac{1}{2}) > \frac{157}{100}(n + \frac{1}{2})$. Applying the three-term recurrence $(u - (2n+1))\phi_{n+k} = -(n+k+1)\phi_{n+k+1} + 2k\phi_{n+k} - (n+k)\phi_{n+k-1}$ ($\phi_m = e^{-u/2}L_m$, orthonormal in $L^2(0,\infty)$) four times gives, for $n \ge 4$,
 \[
-  M_8(n) := \int_0^\infty (u - (2n+1))^8 e^{-u} L_n(u)^2\,\mathrm{d}u = 70n^8 + 280n^7 + 2940n^6 + 7840n^5 + 36890n^4 + 61040n^3 + 83692n^2 + 54432n + 14833.
+  \begin{aligned}
+  M_8(n) := \int_0^\infty (u - (2n+1))^8 e^{-u} L_n(u)^2\,\mathrm{d}u &= 70n^8 + 280n^7 + 2940n^6 + 7840n^5 + 36890n^4\\
+  &\quad + 61040n^3 + 83692n^2 + 54432n + 14833.
+  \end{aligned}
 \]
 Splitting $[0,\infty) = [0, \frac{9}{2}n] \cup (\frac{9}{2}n, \infty)$ and applying Cauchy--Schwarz on each piece (against $1$, respectively $(u - (2n+1))^{-8}$),
 \[
