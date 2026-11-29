@@ -1,0 +1,24 @@
+{
+  "title": "The Weight-Two Erasure Sector of the Four-Qubit Depolarizing Majorization Conjecture: manuscripts and verification code",
+  "upload_type": "software",
+  "description": "Manuscripts and exact verification code. Main result: for every four-qubit state rho, the weight-2 erasure operator satisfies T_2(rho) < T_2(|0000><0000|) = diag(6, 3^4, 1^6, 0^5), settling the weight-2 sector of the four-qubit depolarizing majorization conjecture of Song, Wang, Tomamichel and Fang (arXiv:2609.37240). The sectors m = 0 and m = 4 are trivial and m = 3 follows from a short mixed-unitary argument; the weight-1 sector remains open and is equivalent to Tr((T_1(rho) - I)_+) <= 3, to which the four-qubit conjecture is reduced. Also included: the decomposability threshold t* = 3/7 of the Choi matrix of Phi = T_2 - T_1 (its reading as an indecomposable positive map is conditional on the open positivity of Phi), an appendix on Fock states for a Wigner-negativity conjecture of Gagatsos (arXiv:2611.30969), and a companion note on unital qubit and depolarizing channels, including the three-qubit case as an explicit corollary of Song-Chen (J. Math. Phys. 67, 112202 (2026), Prop. 3) with a q < 0 extension. Python scripts perform exact integer, rational, symbolic and interval computations; Lean 4.36.0 files check listed arithmetic side conditions only.",
+  "creators": [
+    {
+      "name": "Vats, Jagrit",
+      "affiliation": "Independent Researcher, Bengaluru, India",
+      "orcid": "0009-0007-6256-031X"
+    }
+  ],
+  "keywords": [
+    "quantum channels",
+    "depolarizing channel",
+    "majorization",
+    "partial trace",
+    "decomposable maps",
+    "Lean 4",
+    "computer-assisted proof"
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "version": "1.0.0"
+}

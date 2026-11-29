@@ -1,0 +1,56 @@
+name: Verify exact certificates and Lean 4.36.0 files
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-python:
+    name: Python exact checks (plus labelled float64 sanity checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+      - name: Main manuscript
+        run: python -I -B -W error certify_main.py
+      - name: Companion note
+        run: |
+          python -I -B -W error hi3_companion/certify_all_theorems.py
+          python -I -B -W error hi3_companion/certify_supplementary.py
+
+  verify-lean:
+    name: Lean 4.36.0 (core only) and axiom audit
+    runs-on: ubuntu-latest
+    env:
+      # elan installer pinned to the v4.3.0 release commit; toolchain pinned to Lean 4.36.0.
+      ELAN_INIT_URL: https://raw.githubusercontent.com/leanprover/elan/84d03798dd00e4f887183add4b577dac8ceebdcd/elan-init.sh
+      LEAN_TOOLCHAIN: leanprover/lean4:v4.36.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean
+        run: |
+          curl -sSfL "$ELAN_INIT_URL" -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain "$LEAN_TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Typecheck all Lean files and audit axioms
+        run: |
+          set -euo pipefail
+          lean --version | grep -q "version 4.36.0"
+          for f in GC2_FourQubitMajorization.lean hi3_companion/HI3_QuantumMajorization.lean hi3_companion/HI3_DepolarizingMajorization.lean; do
+            echo "=== $f ==="
+            lean "$f" | tee /tmp/lean_out.txt
+            ! grep -E '(sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler)' /tmp/lean_out.txt
+            ! grep -nE '^\s*axiom\b' "$f"
+            # every "depends on axioms" line may mention only propext, Classical.choice, Quot.sound
+            # (Lean wraps long axiom lists over several lines, so join the output first.)
+            ! tr '\n' ' ' < /tmp/lean_out.txt | grep -oE 'depends on axioms: \[[^]]*\]' | sed -E 's/.*\[(.*)\]/\1/' | tr ',' '\n' | sed 's/ //g' | grep -vE '^(propext|Classical\.choice|Quot\.sound)$'
+          done

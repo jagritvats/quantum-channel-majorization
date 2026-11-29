@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use these verification artifacts or the results, please cite the manuscript given under preferred-citation."
+title: "The Weight-Two Erasure Sector of the Four-Qubit Depolarizing Majorization Conjecture: manuscripts and verification code"
+version: "1.0.0"
+date-released: "2026-11-29"
+license: MIT
+type: software
+authors:
+  - family-names: "Vats"
+    given-names: "Jagrit"
+    email: "jagritvats6@gmail.com"
+    affiliation: "Independent Researcher, Bengaluru, India"
+    orcid: "https://orcid.org/0009-0007-6256-031X"
+keywords:
+  - quantum channels
+  - depolarizing channel
+  - majorization
+  - partial trace
+  - decomposable maps
+  - Lean 4
+  - computer-assisted proof
+repository-code: "https://github.com/jagritvats/quantum-channel-majorization"
+url: "https://github.com/jagritvats/quantum-channel-majorization"
+preferred-citation:
+  type: unpublished
+  title: "The Weight-Two Erasure Sector of the Four-Qubit Depolarizing Majorization Conjecture"
+  authors:
+    - family-names: "Vats"
+      given-names: "Jagrit"
+      email: "jagritvats6@gmail.com"
+      affiliation: "Independent Researcher, Bengaluru, India"
+      orcid: "https://orcid.org/0009-0007-6256-031X"
+  year: 2026
+  month: 11
+  notes: "Manuscript; source and verification code at https://github.com/jagritvats/quantum-channel-majorization"
+  url: "https://github.com/jagritvats/quantum-channel-majorization"

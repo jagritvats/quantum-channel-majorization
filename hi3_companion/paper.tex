@@ -1,0 +1,783 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\spec}{spec}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\wt}{wt}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\id}{id}
+
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\states}[1]{\mathcal{S}(#1)}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\ketbra}[2]{|#1\rangle\langle#2|}
+\newcommand{\braket}[2]{\langle#1|#2\rangle}
+
+\title[Exact Majorization for Unital Qubit and Depolarizing Channels]{%
+A Sharp Exact-Majorization Dichotomy for Unital Qubit Channels, Two-Copy Depolarizing Extensions, and Spin-Flip Spectral Identities}
+
+\author{Jagrit Vats}
+\address{Independent Researcher, Bengaluru, India}
+\email{jagritvats6@gmail.com}
+\urladdr{https://github.com/jagritvats/quantum-channel-majorization}
+\date{November 27, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We study exact output-eigenvalue majorization for tensor products of quantum depolarizing channels $\cD_{q,d}(\rho) = q\rho + \frac{1-q}{d}\Tr(\rho)I_d$ and unital qubit channels $\Lambda : M_2(\C) \to M_2(\C)$, addressing the exact-versus-approximate majorization question raised by Song, Wang, Tomamichel, and Fang~(2026) and building on Fujiwara--Hashizum\'e~(2002), King~(2002, 2003), and Song--Chen~(2026).
+
+Our main contributions are fourfold. First, we establish a \emph{sharp exact-majorization dichotomy} for unital qubit channels (Theorem~\ref{thm:unital-dichotomy}): if $\Lambda$ has ordered Bloch singular values $1 \ge s_1 \ge s_2 \ge s_3 \ge 0$ and is non-axisymmetric ($s_2 > s_3$), then $\Lambda^{\otimes n}$ \emph{violates} exact majorization at Ky Fan index $k=2$ for \emph{every} $n \ge 2$---even when $\Lambda$ is strictly entanglement-breaking, such as $\Lambda_{(2/5,2/5,0)}$---with an exact closed-form optimal two-copy violation. Conversely, every axisymmetric channel ($s_2 = s_3$) admits the exact factorization $\Lambda \simeq \cD_{s_1,2}\circ\cZ_{s_2/s_1}\circ T^\delta$ (up to local unitaries), yielding a complete necessary and sufficient characterization for $n \in \{2,3\}$: $\Lambda^{\otimes n}$ satisfies exact majorization \emph{if and only if} $s_2 = s_3$. Second, we refute single-channel inductive majorization $\cD_{s_1,2} \otimes \Omega$ (Theorem~\ref{thm:inductive-refutation}) both for every non-axisymmetric $\Omega$ ($\det \Omega \ge 0$) and for every negative-determinant unital qubit channel with $s_2 > 0$ (even axisymmetric); as an immediate corollary, \emph{opposite-sign depolarizing channels} $\cD_{q,2} \otimes \cD_{-q,2}$ strictly violate $k=2$ majorization for all $q \in (0, 1/3]$, with exact value $S_2 = \frac{1}{2} + \frac{q}{2}\sqrt{1+q^2} > \frac{1+q}{2}$. Third, contrasting sharply with this opposite-sign failure, we extend Fujiwara and Hashizum\'e's~(2002) two-copy majorization theorem to all \emph{same-sign} heterogeneous depolarizing pairs $\cD_{q_1,d_1}\otimes\cD_{q_2,d_2}$ ($d_1,d_2 \ge 2$, $q_1 q_2 \ge 0$), covering both the full positive quadrant $[0,1]^2$ and the full negative completely positive trace-preserving (CPTP) quadrant $[-\frac{1}{d_1^2-1},0]\times[-\frac{1}{d_2^2-1},0]$ (Theorem~\ref{thm:two-copy-depol}). Fourth, we observe that Proposition~3 of Song and Chen~(2026) (with uniform weights), combined with a standard reduction to partial-trace operators, implies exact majorization for $\cD_{q,2}^{\otimes 3}$, $q \in [0,1]$, i.e.\ the three-qubit case of the Song--Wang--Tomamichel--Fang conjecture, which is still listed as open there; this consequence is not stated by Song and Chen. We record it as an explicit corollary with a short self-contained spin-flip proof, extend it to the negative CPTP interval $q \in [-1/3,0)$ (Theorem~\ref{thm:three-qubit-spinflip}), and prove two five-qubit spin-flip identities linking $T_1, T_2, T_3$ (Proposition~\ref{prop:5qubit-identities}). All algebraic identities and counterexample witnesses are independently verified in exact symbolic algebra and $60$-digit interval arithmetic.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A central question in quantum Shannon theory is whether entangled inputs can produce strictly less noisy (more ordered) outputs than pure product inputs across multiple uses of a quantum channel $\Phi : M_d(\C) \to M_d(\C)$. In his landmark papers, King proved multiplicativity of the maximal output Schatten $p$-norms (for all $p \ge 1$) for all unital qubit channels~\cite{King2002} and for all $d$-dimensional depolarizing channels~\cite{King2003}:
+\begin{equation}
+\label{eq:depol-def}
+\cD_{q,d}(\rho) \;=\; q\rho + \frac{1-q}{d}\Tr(\rho)\,I_d,
+\qquad q \in \left[-\frac{1}{d^2-1},\,1\right],
+\end{equation}
+where the parameter interval $[-\frac{1}{d^2-1}, 1]$ is the exact range on which $\cD_{q,d}$ is completely positive and trace-preserving (CPTP). King's proof of $p$-norm multiplicativity for $\cD_{q,d}^{\otimes n}$ proceeds inductively, one depolarizing copy at a time, by establishing multiplicativity for $\cD_{q,d} \otimes \Omega$ with an arbitrary channel $\Omega$.
+
+A strictly stronger spectral property than $p$-norm multiplicativity is \emph{exact output majorization}: for every $n$-partite input state $\rho_n \in \states{(\C^d)^{\otimes n}}$,
+\begin{equation}
+\label{eq:exact-maj}
+\lambda^\downarrow\!\left(\Phi^{\otimes n}(\rho_n)\right)
+\;\prec\;
+\lambda^\downarrow\!\left(\Phi^{\otimes n}(|\phi_*\rangle\langle\phi_*|^{\otimes n})\right),
+\end{equation}
+where $\lambda^\downarrow(X)$ denotes the vector of eigenvalues of a Hermitian matrix $X$ arranged in non-increasing order, $\prec$ denotes Hardy--Littlewood--P\'olya majorization, and $\ket{\phi_*}$ is a pure single-copy state maximizing the output order (for $\cD_{q,d}$, any pure state $\ket{0}$ suffices by unitary covariance). By Karamata's inequality, \eqref{eq:exact-maj} simultaneously implies additivity of all Schur-concave output entropies---including von Neumann entropy, all R\'enyi entropies of order $\alpha \in (0, \infty]$, and all $f$-divergences---and controls finite-blocklength hypothesis-testing and classical capacity expansions.
+
+\subsection{Prior Art and Context}
+Exact output majorization has a rich and subtle history, and careful attribution of prior milestones is essential:
+\begin{itemize}[leftmargin=1.8em]
+\item \textbf{Two-copy depolarizing channels ($q \ge 0$):} Prior to King~\cite{King2003}, \emph{Fujiwara and Hashizum\'e}~\cite{FujiwaraHashizume2002} proved exact output majorization~\eqref{eq:exact-maj} for $\cD_{q,d}^{\otimes 2}$ for all $d \ge 2$ and $q \in [0, 1]$, using it to deduce additivity of the two-copy Holevo capacity.
+\item \textbf{Bosonic Gaussian channels:} Mari, Giovannetti, and Holevo~\cite{MariGiovannettiHolevo2014} established exact majorization for phase-insensitive Gaussian channels.
+\item \textbf{Three-qubit depolarizing channels ($q \ge 0$) and spin alignment:} Alhejji and Knill~\cite{AlhejjiKnill2024} formulated the \emph{Strong Spin Alignment Conjecture} for sums of partial-trace marginals. In 2026, \emph{Song and Chen}~\cite{SongChen2026} disproved that conjecture via an incompatible three-qubit marginal counterexample, formulated a compatibility-constrained variant, and proved it for three qubits with arbitrary weights~\cite[Prop.~3, Eq.~(15)]{SongChen2026}. They do not derive output majorization for $\cD_{q,2}^{\otimes 3}$; that this follows from their Proposition~3 is observed in Section~\ref{sec:spinflip} below.
+\item \textbf{Approximate majorization and unital qubit channels:} Recently, \emph{Song, Wang, Tomamichel, and Fang}~\cite{SongWangTomamichelFang2026} conjectured exact majorization~\eqref{eq:exact-maj} for $\cD_{q,d}^{\otimes n}$ for all $n \ge 2$, $d \ge 2$, and $q \in [0, 1]$, and established an \emph{approximate} majorization theorem for both depolarizing channels and general unital qubit channels to obtain tight third-order classical capacity expansions. This left open whether approximate majorization for general unital qubit channels can be upgraded to exact majorization~\eqref{eq:exact-maj} (as holds for King's $p$-norm multiplicativity~\cite{King2002}).
+\end{itemize}
+
+\subsection{Summary of Main Results}
+In this paper, we characterize exact majorization for $\Lambda^{\otimes n}$, $n \in \{2,3\}$, for unital qubit channels, identify sharp obstructions to inductive and opposite-sign tensor products, extend two-copy depolarizing majorization to the full same-sign CPTP domain, and introduce spin-flip spectral identities for odd numbers of qubits. Table~\ref{tab:overview} delineates our new contributions alongside the prior milestones~\cite{FujiwaraHashizume2002,SongChen2026,SongWangTomamichelFang2026}.
+
+\begin{table}[ht]
+\centering
+\caption{Landscape of exact output majorization: prior results versus contributions of this work.}
+\label{tab:overview}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Channel Class / Regime & Status & Source \\
+\midrule
+$\cD_{q,d}^{\otimes 2}$, $q \in [0,1]$, all $d \ge 2$ & Proved & Fujiwara--Hashizum\'e~\cite{FujiwaraHashizume2002} \\
+$\cD_{q,2}^{\otimes 3}$, $q \in [0,1]$ & Implied, not stated & Song--Chen~\cite[Prop.~3]{SongChen2026} $+$ \eqref{eq:Tm-reduction} \\
+Unital qubit $\Lambda^{\otimes n}$, $s_2 > s_3$ (all $n \ge 2$) & \textbf{Refuted} (even EB) & \textbf{Theorem~\ref{thm:unital-dichotomy}(1)} \\
+Unital qubit $\Lambda^{\otimes n}$, $n \in \{2,3\}$ & \textbf{Exact IFF ($s_2 = s_3$)} & \textbf{Theorem~\ref{thm:unital-dichotomy}(2)} \\
+$\cD_{s_1,2}\otimes\Omega$ ($s_2 > s_3$ or $\det\Omega < 0$, $s_2 > 0$) & \textbf{Refuted} (exact $S_2$) & \textbf{Theorem~\ref{thm:inductive-refutation}} \\
+Opposite-sign $\cD_{q,2}\otimes\cD_{-q,2}$, $q \in (0,1/3]$ & \textbf{Refuted} ($\frac{1}{2}+\frac{q}{2}\sqrt{1+q^2}$) & \textbf{Corollary~\ref{cor:opposite-sign}} \\
+$\cD_{q_1,d_1}\otimes\cD_{q_2,d_2}$, $q_1 q_2 \ge 0$, all $d_1,d_2 \ge 2$ & \textbf{Proved} (incl.\ $q_\ell < 0$) & \textbf{Theorem~\ref{thm:two-copy-depol}} \\
+$\cD_{q,2}^{\otimes 3}$, $q \in [-1/3, 1]$ & \textbf{Explicit corollary, short proof, $q < 0$} & \textbf{Theorem~\ref{thm:three-qubit-spinflip}} \\
+5-qubit coupled spin-flip identities ($T_1,T_2,T_3$) & \textbf{Proved} (all $M_{32}(\C)$) & \textbf{Proposition~\ref{prop:5qubit-identities}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Specifically, our four headline theorems are:
+\begin{enumerate}[leftmargin=1.8em]
+\item \textbf{Theorem~\ref{thm:unital-dichotomy} (Sharp Exact-Majorization Dichotomy for Unital Qubit Channels):} Every non-axisymmetric unital qubit channel ($s_2 > s_3$) violates exact majorization at Ky Fan index $k = 2$ for \emph{every} $n \ge 2$, with exact closed-form two-copy value
+\[
+S_2\!\left(\Lambda^{\otimes 2}(\ketbra{\psi_{\theta^*}}{\psi_{\theta^*}})\right)
+= \frac{1}{2} + \frac{s_1}{2}\sqrt{1 + \frac{(s_2^2 - s_3^2)^2}{4 s_1^2 - (s_2^2 + s_3^2)^2}}
+\;>\; \frac{1+s_1}{2} = S_2^{\mathrm{prod}}(\Lambda^{\otimes 2}).
+\]
+This holds even for strictly entanglement-breaking channels such as $\Lambda_{(2/5,2/5,0)}$ (for which $\frac{1}{2} + \frac{1}{2\sqrt{6}} > \frac{7}{10}$), proving that the approximate majorization of~\cite{SongWangTomamichelFang2026} cannot be strengthened to exact majorization for general unital qubit channels. Conversely, every axisymmetric channel ($s_2 = s_3$) factors as $\Lambda \simeq \cD_{s_1,2}\circ\cZ_{s_2/s_1}\circ T^\delta$, establishing that for $n \in \{2,3\}$, $\Lambda^{\otimes n}$ satisfies exact majorization \emph{if and only if} $s_2 = s_3$.
+
+\item \textbf{Theorem~\ref{thm:inductive-refutation} (Refutation of Single-Channel Induction and Opposite-Sign Depolarizing Channels):} Unlike King's~\cite{King2003} $p$-norm induction, single-channel majorization for $\cD_{s_1,2} \otimes \Omega$ fails for every non-axisymmetric unital qubit channel $\Omega$ ($\det \Omega \ge 0$) and for every negative-determinant unital qubit channel with $s_2 > 0$ (even axisymmetric). In particular, for every $q \in (0, 1/3]$, the opposite-sign depolarizing tensor product $\cD_{q,2} \otimes \cD_{-q,2}$ violates $k = 2$ majorization with exact value $\frac{1}{2} + \frac{q}{2}\sqrt{1+q^2} > \frac{1+q}{2}$ (at $q = 1/3$: $\frac{1}{2} + \frac{\sqrt{10}}{18} > \frac{2}{3}$).
+
+\item \textbf{Theorem~\ref{thm:two-copy-depol} (Full Same-Sign Two-Copy Depolarizing Majorization):} Exact majorization holds for $\cD_{q_1,d_1} \otimes \cD_{q_2,d_2}$ for all $d_1, d_2 \ge 2$ and all \emph{same-sign} CPTP parameters $q_1 q_2 \ge 0$, covering both heterogeneous positive pairs $(q_1, q_2) \in [0, 1]^2$ and the genuinely new negative CPTP domain $(q_1, q_2) \in [-\frac{1}{d_1^2-1}, 0] \times [-\frac{1}{d_2^2-1}, 0]$ (which is nontrivial for $d_\ell \ge 3$ where $I_{d_\ell}-\sigma$ is not positive semidefinite). Corollary~\ref{cor:opposite-sign} shows that the same-sign condition $q_1 q_2 \ge 0$ is sharp.
+
+\item \textbf{Theorem~\ref{thm:three-qubit-spinflip} \& Proposition~\ref{prop:5qubit-identities} (Three-Qubit Corollary, Negative-CPTP Extension, and 5-Qubit Identities):} Exact majorization for $\cD_{q,2}^{\otimes 3}$ ($q \in [0, 1]$) follows from Song and Chen's Proposition~3~\cite{SongChen2026} with uniform weights; we state this explicitly and give a short self-contained proof via the three-qubit spin-flip identity $T_1(X) + T_1(Y^{\otimes 3} X^T Y^{\otimes 3}) = \Tr(X)I_8 + 2(X + Y^{\otimes 3} X^T Y^{\otimes 3})$ and two Weyl inequalities, extend $\cD_{q,2}^{\otimes 3}$ to the full negative CPTP interval $q \in [-1/3, 0)$ via global qubit inversion $\cD_{-r,2}(\sigma) = \cD_{r,2}(Y\sigma^T Y)$, and derive two exact five-qubit coupled spin-flip identities for $T_1, T_2, T_3$.
+\end{enumerate}
+
+All operator identities, CPTP factorizations, characteristic polynomials, and Pauli-basis derivations are verified symbolically in SymPy, and all explicit counterexample witnesses and entanglement-breaking spectra are certified to $60$ decimal digits in \texttt{mpmath.iv} interval arithmetic in the companion script \texttt{certify\_all\_theorems.py}. That script also runs \texttt{float64} randomized tests; these are reported separately as numerical sanity checks and are not used in any proof. The Lean~4 files in the same directory check only a linear operator identity and integer arithmetic (see their headers).
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+Let $M_N(\C)$ denote the algebra of $N \times N$ complex matrices and $\states{\cH} = \{\rho \in M_N(\C) : \rho \succeq 0,\, \Tr(\rho) = 1\}$ the set of density matrices on $\cH \cong \C^N$. For Hermitian $X \in M_N(\C)$, let $\lambda^\downarrow(X) = (\lambda_1^\downarrow(X), \dots, \lambda_N^\downarrow(X))$ be its eigenvalues in non-increasing order, and define the $k$-th Ky Fan norm ($1 \le k \le N$) by
+\[
+S_k(X) \;:=\; \sum_{j=1}^k \lambda_j^\downarrow(X) \;=\; \max\bigl\{\Tr(PX) : 0 \preceq P \preceq I_N,\; \Tr(P) = k\bigr\}.
+\]
+For Hermitian $X, Y \in M_N(\C)$ with $\Tr(X) = \Tr(Y)$, we write $X \prec Y$ (equivalently $\lambda^\downarrow(X) \prec \lambda^\downarrow(Y)$) if $S_k(X) \le S_k(Y)$ for every $1 \le k \le N$. Note that majorization is invariant under negation: if $X \prec Y$, then $-X \prec -Y$, since $S_k(-X) = -\Tr(X) + S_{N-k}(X) \le -\Tr(Y) + S_{N-k}(Y) = S_k(-Y)$.
+
+Because $X \mapsto S_k(X)$ is convex, for any linear map $\Phi$ the maximum $\max_{\rho \in \states{\cH}} S_k(\Phi(\rho))$ is always attained at a pure state $\rho = \ketbra{\psi}{\psi}$. When $\Phi$ is Hilbert--Schmidt self-adjoint (as are $\cD_{q,d}^{\otimes n}$, Pauli-diagonal channels, and the partial-trace operators $T_m$ below), Ky Fan duality gives
+\begin{equation}
+\label{eq:kyfan-duality}
+\max_{\rho \in \states{\cH}} S_k\bigl(\Phi(\rho)\bigr)
+\;=\;
+\max_{\substack{P \text{ proj} \\ \rank(P) = k}} \bigl\|\Phi(P)\bigr\|_\infty.
+\end{equation}
+
+\subsection{Canonical Form of Unital Qubit Channels}
+Let $\sigma_0 = I_2$ and $\sigma_1 = X$, $\sigma_2 = Y$, $\sigma_3 = Z$ be the Pauli matrices. By the singular value decomposition of the real $3\times 3$ Bloch matrix~\cite{FujiwaraAlgoet1999,King2002}, every unital qubit channel $\Lambda : M_2(\C) \to M_2(\C)$ is unitarily equivalent (up to input and output single-qubit unitaries $U, V \in SU(2)$) to a Pauli-diagonal channel
+\begin{equation}
+\label{eq:pauli-channel}
+\Lambda_{(\lambda_x,\lambda_y,\lambda_z)}(\rho)
+\;=\; \frac{1}{2}\Bigl(\Tr(\rho)I_2 + \sum_{\alpha \in \{x,y,z\}} \lambda_\alpha \Tr(\sigma_\alpha \rho)\,\sigma_\alpha\Bigr)
+\;=\; \sum_{\mu \in \{0,x,y,z\}} p_\mu \sigma_\mu \rho \sigma_\mu,
+\end{equation}
+with ordered Bloch singular values $1 \ge s_1 \ge s_2 \ge s_3 \ge 0$, where $\{|\lambda_x|,|\lambda_y|,|\lambda_z|\} = \{s_1,s_2,s_3\}$. Conjugating the output by a Pauli matrix preserves eigenvalues and flips any two signs of $(\lambda_x,\lambda_y,\lambda_z)$ while keeping $\det(\Lambda) = \lambda_x\lambda_y\lambda_z$ invariant. Thus, placing the principal axis along $Z$ and the secondary axes along $X, Y$, every unital qubit channel is unitarily equivalent to
+\[
+\Lambda_{(s_2,\, \epsilon s_3,\, s_1)}
+\qquad\text{where } 1 \ge s_1 \ge s_2 \ge s_3 \ge 0,\quad \epsilon \in \{+1, -1\}
+\]
+(taking $\epsilon = +1$ whenever $s_3 = 0$), with $\sgn(\det\Lambda) = \epsilon$ if $s_3 > 0$. By the Fujiwara--Algoet theorem~\cite{FujiwaraAlgoet1999}, $\Lambda_{(\lambda_x,\lambda_y,\lambda_z)}$ is CPTP if and only if all four Pauli probabilities are nonnegative:
+\begin{equation}
+\label{eq:FA-CPTP}
+\begin{aligned}
+p_0 &= \tfrac{1 + \lambda_x + \lambda_y + \lambda_z}{4} \ge 0, &
+p_x &= \tfrac{1 + \lambda_x - \lambda_y - \lambda_z}{4} \ge 0, \\
+p_y &= \tfrac{1 - \lambda_x + \lambda_y - \lambda_z}{4} \ge 0, &
+p_z &= \tfrac{1 - \lambda_x - \lambda_y + \lambda_z}{4} \ge 0.
+\end{aligned}
+\end{equation}
+Notice two immediate consequences of~\eqref{eq:FA-CPTP} for $\Lambda_{(s_2, \epsilon s_3, s_1)}$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item If $s_1 = 1$, then $p_x \ge 0$ and $p_y \ge 0$ force $s_2 - \epsilon s_3 \ge 0$ and $\epsilon s_3 - s_2 \ge 0$, hence $s_2 = \epsilon s_3$ (so $\Lambda$ is axisymmetric with $\det\Lambda \ge 0$). Equivalently, whenever $s_2 > \epsilon s_3$, we necessarily have $s_1 < 1$.
+\item When $\epsilon = -1$, the condition $p_z \ge 0$ simplifies to $s_1 + s_2 + s_3 \le 1$, which is also the exact criterion for a Pauli channel to be \emph{entanglement-breaking} (EB), equivalently having positive partial transpose (PPT) Choi matrix~\cite{Ruskai2003}.
+\end{enumerate}
+
+For a single copy of $\Lambda_{(s_2,\epsilon s_3,s_1)}$, every pure input has output Bloch vector of Euclidean norm at most $s_1$ (attained at $\ket{0}$ and $\ket{1}$), so the sharpest single-copy output spectrum is $(a, b)$ where
+\[
+a := \frac{1 + s_1}{2}, \qquad b := \frac{1 - s_1}{2}.
+\]
+Consequently, the sharpest $n$-copy product output $\Lambda^{\otimes n}(\ketbra{0^n}{0^n})$ has top two eigenvalues $a^n$ and $a^{n-1}b$, giving
+\begin{equation}
+\label{eq:S2-prod}
+S_2^{\mathrm{prod}}(\Lambda^{\otimes n}) \;=\; a^n + a^{n-1}b \;=\; a^{n-2}\frac{1 + s_1}{2}
+\qquad (n \ge 2).
+\end{equation}
+We call $\Lambda$ \emph{axisymmetric} if $s_2 = s_3$ and \emph{non-axisymmetric} if $s_2 > s_3$.
+
+\section{Theorem 1: Sharp Exact-Majorization Dichotomy for Unital Qubit Channels}
+\label{sec:unital-dichotomy}
+
+We now prove that exact output majorization separates axisymmetric from non-axisymmetric unital qubit channels with complete sharpness.
+
+\begin{theorem}[Sharp Exact-Majorization Dichotomy for Unital Qubit Channels]
+\label{thm:unital-dichotomy}
+Let $\Lambda : M_2(\C) \to M_2(\C)$ be any unital qubit channel with ordered Bloch singular values $1 \ge s_1 \ge s_2 \ge s_3 \ge 0$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{\textbf{Complete refutation for non-axisymmetric channels ($s_2 > s_3$, all $n \ge 2$):}} If $s_2 > s_3$, then $\Lambda^{\otimes n}$ strictly violates exact output majorization~\eqref{eq:exact-maj} at Ky Fan index $k = 2$ for \emph{every} $n \ge 2$. Specifically, for $n = 2$, the optimal entangled state $\ket{\psi_{\theta^*}} = \cos\theta^*\ket{00} + \sin\theta^*\ket{11}$ (in the canonical eigenbasis where the $s_1$-axis is $Z$) yields the exact equality
+\begin{equation}
+\label{eq:thm1-S2}
+S_2\!\left(\Lambda^{\otimes 2}(\ketbra{\psi_{\theta^*}}{\psi_{\theta^*}})\right)
+\;=\; \frac{1}{2} + \frac{s_1}{2}\sqrt{1 + \frac{(s_2^2 - s_3^2)^2}{4 s_1^2 - (s_2^2 + s_3^2)^2}}
+\;>\; \frac{1 + s_1}{2} \;=\; S_2^{\mathrm{prod}}(\Lambda^{\otimes 2}),
+\end{equation}
+independently of $\sgn(\det\Lambda)$. In particular, exact majorization fails even for strictly entanglement-breaking unital qubit channels, such as $\Lambda_{(2/5, 2/5, 0)}$ ($S_2 = \frac{1}{2} + \frac{1}{2\sqrt{6}} > \frac{7}{10}$).
+
+\item \emph{\textbf{Exact axisymmetric reduction ($s_2 = s_3$) and complete IFF characterization for $n \in \{2,3\}$:}} If $s_2 = s_3$, then up to local input/output unitaries, $\Lambda$ admits the exact factorization
+\begin{equation}
+\label{eq:axisym-factor}
+\Lambda \;\simeq\; \cD_{s_1,2} \circ \cZ_{s_2/s_1} \circ T^\delta,
+\qquad \delta \in \{0, 1\},
+\end{equation}
+where $\cZ_\gamma(\sigma) := \frac{1+\gamma}{2}\sigma + \frac{1-\gamma}{2}Z\sigma Z$ is CPTP for $\gamma = s_2/s_1 \in [0,1]$ (with $\cD_{0,2}$ trivial if $s_1 = 0$) and $T(\sigma) = \sigma^T$ is the matrix transpose. Consequently, for every $n \ge 1$, exact majorization for $\cD_{s_1,2}^{\otimes n}$ implies exact majorization for $\Lambda^{\otimes n}$. Combining with Theorems~\ref{thm:two-copy-depol} and~\ref{thm:three-qubit-spinflip}, for $n \in \{2, 3\}$ a unital qubit channel $\Lambda^{\otimes n}$ satisfies exact output majorization \emph{if and only if} $s_2 = s_3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By local unitary invariance of output eigenvalues, replace $\Lambda$ by its canonical Pauli-diagonal form $\Lambda_{(s_2, \epsilon s_3, s_1)}$ with $1 \ge s_1 \ge s_2 \ge s_3 \ge 0$ and $\epsilon \in \{+1, -1\}$.
+
+\medskip
+\noindent\textbf{Part (1): Non-axisymmetric channels ($s_2 > s_3$).}
+Consider the one-parameter two-qubit entangled family $\ket{\psi_\theta} = \cos\theta\ket{00} + \sin\theta\ket{11}$ and set $c := \cos(2\theta)$, $s := \sin(2\theta) \in [0, 1]$, so $c^2 + s^2 = 1$. In the Pauli basis,
+\[
+\ketbra{\psi_\theta}{\psi_\theta}
+\;=\; \frac{1}{4}\Bigl(I\otimes I + c(Z\otimes I + I\otimes Z) + Z\otimes Z + s(X\otimes X - Y\otimes Y)\Bigr).
+\]
+Applying $\Lambda_{(s_2,\epsilon s_3, s_1)}^{\otimes 2}$ yields
+\[
+\Lambda_{(s_2,\epsilon s_3,s_1)}^{\otimes 2}(\ketbra{\psi_\theta}{\psi_\theta})
+\;=\; \frac{1}{4}\Bigl(I\otimes I + c s_1(Z\otimes I + I\otimes Z) + s_1^2 Z\otimes Z + s\bigl(s_2^2 X\otimes X - (\epsilon s_3)^2 Y\otimes Y\bigr)\Bigr).
+\]
+Crucially, because the transverse Bloch multipliers appear \emph{only squared} ($\lambda_x^2 = s_2^2$ and $\lambda_y^2 = (\epsilon s_3)^2 = s_3^2$), the output spectrum is completely independent of $\epsilon = \sgn(\det\Lambda)$. In the computational basis $\{\ket{00},\ket{11}\} \oplus \{\ket{01},\ket{10}\}$, this operator splits into two $2\times 2$ Hermitian blocks:
+\[
+\frac{1}{4}\begin{pmatrix} 1 + s_1^2 + 2 c s_1 & s(s_2^2 + s_3^2) \\ s(s_2^2 + s_3^2) & 1 + s_1^2 - 2 c s_1 \end{pmatrix}
+\;\oplus\;
+\frac{1}{4}\begin{pmatrix} 1 - s_1^2 & s(s_2^2 - s_3^2) \\ s(s_2^2 - s_3^2) & 1 - s_1^2 \end{pmatrix},
+\]
+whose four exact eigenvalues are
+\begin{equation}
+\label{eq:thm1-eigs}
+\mu_{1,4}(s) = \frac{1 + s_1^2 \pm \sqrt{A - B s^2}}{4},
+\qquad
+\mu_{2,3}(s) = \frac{1 - s_1^2 \pm C s}{4},
+\end{equation}
+where
+\[
+A := 4 s_1^2 > 0, \qquad B := 4 s_1^2 - (s_2^2 + s_3^2)^2, \qquad C := s_2^2 - s_3^2 > 0.
+\]
+Since $1 \ge s_1 \ge s_2 > s_3 \ge 0$, we have $s_2^4 + s_3^4 < 2 s_1^4 \le 2 s_1^2$, so
+\begin{equation}
+\label{eq:B-gt-C2}
+B - C^2 \;=\; 4 s_1^2 - 2(s_2^4 + s_3^4) \;>\; 4 s_1^2 - 4 s_1^4 \;=\; 4 s_1^2(1 - s_1^2) \;\ge\; 0,
+\end{equation}
+which proves both $B > C^2 > 0$ and $A - B s^2 > 0$ for all $s \in [0, 1]$. Consider the strictly concave function $f(s) := \mu_1(s) + \mu_2(s) = \frac{1}{2} + \frac{1}{4}\bigl(\sqrt{A - B s^2} + C s\bigr)$ on $[0, 1]$. Solving $f'(s) = 0$ gives the unique critical point
+\[
+s^* \;=\; \sqrt{\frac{C^2 A}{B(B + C^2)}} \;>\; 0.
+\]
+Moreover, $s^* < 1$ holds if and only if $C^2(A - B) < B^2$, i.e., $C(s_2^2 + s_3^2) < B$; indeed,
+\[
+C(s_2^2 + s_3^2) + (s_2^2 + s_3^2)^2 \;=\; 2 s_2^2(s_2^2 + s_3^2) \;<\; 4 s_2^4 \;\le\; 4 s_1^4 \;\le\; 4 s_1^2,
+\]
+so $s^* \in (0, 1)$ always. Evaluating at $s^*$ gives
+\[
+\sqrt{A - B(s^*)^2} = \sqrt{\frac{AB}{B + C^2}},
+\qquad
+C s^* = \frac{C^2}{B}\sqrt{\frac{AB}{B + C^2}},
+\]
+and hence
+\begin{equation}
+\label{eq:thm1-rad-sum}
+\sqrt{A - B(s^*)^2} + C s^* \;=\; \sqrt{\frac{A(B + C^2)}{B}} \;=\; 2 s_1\sqrt{1 + \frac{C^2}{B}}.
+\end{equation}
+
+We now verify that $\mu_1(s^*)$ and $\mu_2(s^*)$ are \emph{strictly} the two largest eigenvalues at $s = s^*$:
+\begin{itemize}[leftmargin=1.8em]
+\item Since $B > C^2$ by~\eqref{eq:B-gt-C2}, we have $\sqrt{A - B(s^*)^2} = \frac{B}{C^2}\cdot C s^* > C s^*$, so $\mu_1(s^*) - \mu_2(s^*) = \frac{1}{4}\bigl(2 s_1^2 + \sqrt{A - B(s^*)^2} - C s^*\bigr) > 0$.
+\item Since $C s^* > 0$, $\mu_2(s^*) - \mu_3(s^*) = \frac{1}{2} C s^* > 0$.
+\item By~\eqref{eq:thm1-rad-sum} and $0 < s_1 \le 1$, $\mu_2(s^*) - \mu_4(s^*) = \frac{1}{4}\bigl(\sqrt{A - B(s^*)^2} + C s^* - 2 s_1^2\bigr) = \frac{1}{2}\bigl(s_1\sqrt{1 + C^2/B} - s_1^2\bigr) > \frac{1}{2}(s_1 - s_1^2) \ge 0$.
+\end{itemize}
+Therefore $S_2\bigl(\Lambda^{\otimes 2}(\ketbra{\psi_{\theta^*}}{\psi_{\theta^*}})\bigr) = \mu_1(s^*) + \mu_2(s^*)$ holds with \emph{exact equality}, yielding~\eqref{eq:thm1-S2}.
+
+For general $n \ge 3$, take the $n$-qubit state $\ket{\Psi_\theta} := \ket{\psi_\theta} \otimes \ket{0}^{\otimes(n-2)}$ with small $s = \sin(2\theta) > 0$. Since $s_1 \ge s_2 > s_3 \ge 0$ implies $s_1 > 0$, we have $a > b$ and
+\[
+\mu_1(s) = a^2 - O(s^2) \le a^2,
+\qquad
+\mu_2(s) = ab + \frac{s_2^2 - s_3^2}{4}\,s > ab.
+\]
+Thus for all sufficiently small $s > 0$, $\mu_2(s) a^{n-2} > a^{n-1}b \ge \mu_1(s) a^{n-3}b$, so the two largest eigenvalues of $\Lambda^{\otimes n}(\ketbra{\Psi_\theta}{\Psi_\theta})$ are $\mu_1(s)a^{n-2}$ and $\mu_2(s)a^{n-2}$, giving
+\[
+S_2\!\left(\Lambda^{\otimes n}(\ketbra{\Psi_\theta}{\Psi_\theta})\right)
+\;=\; S_2^{\mathrm{prod}}(\Lambda^{\otimes n}) + \frac{s_2^2 - s_3^2}{4}\,a^{n-2}\,s - O(s^2)
+\;>\; S_2^{\mathrm{prod}}(\Lambda^{\otimes n}).
+\]
+
+\medskip
+\noindent\textbf{Part (2): Axisymmetric channels ($s_2 = s_3$).}
+Suppose $s_2 = s_3$. If $s_1 = 0$, then $\Lambda = \cD_{0,2}$ is completely depolarizing and exact majorization holds trivially. Assume $s_1 > 0$. Up to local unitaries (and output Pauli conjugations preserving determinant), $\Lambda$ is equivalent either to $\Lambda_{(s_2, s_2, s_1)}$ (when $\det\Lambda \ge 0$, $\delta = 0$) or to $\Lambda_{(s_2, -s_2, s_1)} = \Lambda_{(s_2, s_2, s_1)} \circ T$ (when $\det\Lambda < 0$, $\delta = 1$), since $T(X) = X$, $T(Y) = -Y$, $T(Z) = Z$. Notice that $\Lambda_{(s_2, s_2, s_1)}$ is \emph{always} CPTP whenever $0 \le s_2 \le s_1 \le 1$, because its Pauli probabilities~\eqref{eq:FA-CPTP} are $p_0 = \frac{1 + s_1 + 2 s_2}{4} \ge 0$, $p_x = p_y = \frac{1 - s_1}{4} \ge 0$, and $p_z = \frac{1 + s_1 - 2 s_2}{4} = \frac{(1 - s_2) + (s_1 - s_2)}{4} \ge 0$. Furthermore, for $\gamma := s_2/s_1 \in [0, 1]$, the $Z$-dephasing map $\cZ_\gamma(\sigma) = \frac{1+\gamma}{2}\sigma + \frac{1-\gamma}{2}Z\sigma Z$ is CPTP and maps $(X, Y, Z) \mapsto (\gamma X, \gamma Y, Z)$, whence
+\[
+(\cD_{s_1,2} \circ \cZ_{s_2/s_1})(\sigma) \;=\; \Lambda_{(s_2, s_2, s_1)}(\sigma),
+\]
+establishing~\eqref{eq:axisym-factor}.
+
+Now fix any $n \ge 1$ and any $\rho_n \in \states{(\C^2)^{\otimes n}}$. Because the \emph{global} transpose $T^{\otimes n}(\rho_n) = \rho_n^T$ maps $\states{(\C^2)^{\otimes n}}$ onto itself, the intermediate matrix $\tilde{\rho}_n := \cZ_{s_2/s_1}^{\otimes n}(T^{\delta \otimes n}(\rho_n))$ is a valid $n$-qubit density matrix. Hence $\Lambda^{\otimes n}(\rho_n)$ is unitarily similar to $\cD_{s_1,2}^{\otimes n}(\tilde{\rho}_n)$. Meanwhile, $\cZ_{s_2/s_1}(\ketbra{0}{0}) = \ketbra{0}{0}$ and $T(\ketbra{0}{0}) = \ketbra{0}{0}$, so $\Lambda^{\otimes n}(\ketbra{0^n}{0^n})$ is unitarily similar to $\cD_{s_1,2}^{\otimes n}(\ketbra{0^n}{0^n})$. Therefore, whenever $\cD_{s_1,2}^{\otimes n}$ satisfies exact majorization (which holds for $n = 2$ by Theorem~\ref{thm:two-copy-depol} and~\cite{FujiwaraHashizume2002}, and for $n = 3$ by Theorem~\ref{thm:three-qubit-spinflip}, which for $q \ge 0$ also follows from~\cite[Prop.~3]{SongChen2026}), $\Lambda^{\otimes n}$ also satisfies exact majorization. Together with Part~(1), this proves the complete if-and-only-if characterization for $n \in \{2, 3\}$.
+\end{proof}
+
+\begin{remark}[Entanglement-breaking witness $\Lambda_{(2/5, 2/5, 0)}$]
+For $\Lambda_{(2/5, 2/5, 0)}$, the Pauli probabilities are $(p_0, p_x, p_y, p_z) = (\frac{9}{20}, \frac{1}{4}, \frac{1}{4}, \frac{1}{20})$, and both its Choi matrix $J = (\id\otimes\Lambda)(\ketbra{\Phi^+}{\Phi^+})$ and the partial transpose $J^{T_B}$ have exact strictly positive spectrum $\{\frac{1}{20}, \frac{1}{4}, \frac{1}{4}, \frac{9}{20}\}$ (equivalently $s_1 + s_2 + s_3 = \frac{4}{5} < 1$), certifying that $\Lambda_{(2/5, 2/5, 0)}$ is strictly entanglement-breaking. Yet~\eqref{eq:thm1-S2} yields
+\[
+S_2\!\left(\Lambda_{(2/5,2/5,0)}^{\otimes 2}(\ketbra{\psi_{\theta^*}}{\psi_{\theta^*}})\right)
+\;=\; \frac{1}{2} + \frac{1}{2\sqrt{6}} \;\approx\; 0.7041241452 \;>\; \frac{7}{10} \;=\; S_2^{\mathrm{prod}},
+\]
+showing that entanglement breaking does \emph{not} prevent entangled inputs from violating exact output majorization.
+\end{remark}
+
+\section{Theorem 2: Refutation of Single-Channel Inductive Majorization and Opposite-Sign Depolarizing Channels}
+\label{sec:inductive-refutation}
+
+King's proof of Schatten $p$-norm multiplicativity for $\cD_{q,d}^{\otimes n}$~\cite{King2003} establishes the stronger single-channel statement $\|\cD_{q,d} \otimes \Omega\|_{1 \to p} = \|\cD_{q,d}\|_{1 \to p} \|\Omega\|_{1 \to p}$ for an arbitrary channel $\Omega$, and then inducts on $n$. The next theorem proves that \emph{no such single-channel induction can exist for exact majorization}, even when $\Omega$ is a unital qubit channel---even when $\Omega$ is an axisymmetric negative-determinant channel or an opposite-sign depolarizing channel.
+
+\begin{theorem}[Refutation of Single-Channel Inductive Majorization $\cD_{s_1,2}\otimes\Omega$]
+\label{thm:inductive-refutation}
+Let $\Omega : M_2(\C) \to M_2(\C)$ be any unital qubit channel in canonical form $\Lambda_{(s_2, \epsilon s_3, s_1)}$ with ordered singular values $1 \ge s_1 \ge s_2 \ge s_3 \ge 0$ and $\epsilon \in \{+1, -1\}$ (with $\epsilon = +1$ if $s_3 = 0$). Whenever
+\begin{equation}
+\label{eq:thm2-cond}
+s_2 \;>\; \epsilon s_3
+\qquad\text{(i.e., either } s_2 > s_3 \text{ with } \epsilon = +1,\ \text{or } s_2 \ge s_3 > 0 \text{ with } \epsilon = -1\text{)},
+\end{equation}
+we necessarily have $s_1 \in (0, 1)$, and the tensor product $\cD_{s_1, 2} \otimes \Omega$ strictly violates exact output majorization at Ky Fan index $k = 2$, with exact closed-form value on $\ket{\psi_{\theta^*}} = \cos\theta^*\ket{00} + \sin\theta^*\ket{11}$:
+\begin{equation}
+\label{eq:thm2-S2}
+S_2\!\left((\cD_{s_1,2} \otimes \Omega)(\ketbra{\psi_{\theta^*}}{\psi_{\theta^*}})\right)
+\;=\; \frac{1}{2} + \frac{s_1}{2}\sqrt{1 + \frac{(s_2 - \epsilon s_3)^2}{4 - (s_2 + \epsilon s_3)^2}}
+\;>\; \frac{1 + s_1}{2} \;=\; S_2^{\mathrm{prod}}(\cD_{s_1,2} \otimes \Omega).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Section~\ref{sec:prelim}(i), $s_2 > \epsilon s_3$ combined with CPTP condition~\eqref{eq:FA-CPTP} implies $s_1 < 1$, and clearly $s_1 \ge s_2 > 0$, so $s_1 \in (0, 1)$. For $\cD_{s_1,2} \otimes \Omega$, the optimal product-state spectrum is $(a^2, ab, ab, b^2)$ with $a = \frac{1+s_1}{2}$, $b = \frac{1-s_1}{2}$, so $S_2^{\mathrm{prod}} = a^2 + ab = \frac{1+s_1}{2}$.
+
+Applying $\cD_{s_1,2} \otimes \Lambda_{(s_2,\epsilon s_3, s_1)}$ to $\ketbra{\psi_\theta}{\psi_\theta}$ gives
+\[
+(\cD_{s_1,2} \otimes \Omega)(\ketbra{\psi_\theta}{\psi_\theta})
+\;=\; \frac{1}{4}\Bigl(I\otimes I + c s_1(Z\otimes I + I\otimes Z) + s_1^2 Z\otimes Z + s\bigl(s_1 s_2 X\otimes X - s_1(\epsilon s_3) Y\otimes Y\bigr)\Bigr).
+\]
+In $\{\ket{00},\ket{11}\} \oplus \{\ket{01},\ket{10}\}$, this splits into two $2\times 2$ blocks with exact eigenvalues
+\[
+\mu_{1,4}(s) = \frac{1 + s_1^2 \pm \sqrt{A - B s^2}}{4},
+\qquad
+\mu_{2,3}(s) = \frac{1 - s_1^2 \pm C s}{4},
+\]
+where
+\[
+A := 4 s_1^2 > 0, \qquad B := s_1^2\bigl(4 - (s_2 + \epsilon s_3)^2\bigr), \qquad C := s_1(s_2 - \epsilon s_3) > 0.
+\]
+Since $s_2, s_3 \le s_1 < 1$, we have
+\[
+B - C^2 \;=\; s_1^2\bigl(4 - (s_2 + \epsilon s_3)^2 - (s_2 - \epsilon s_3)^2\bigr) \;=\; s_1^2\bigl(4 - 2(s_2^2 + s_3^2)\bigr) \;>\; 0,
+\]
+so $B > C^2 > 0$. Maximizing $\mu_1(s) + \mu_2(s)$ yields the unique critical point $s^* = \sqrt{\frac{C^2 A}{B(B + C^2)}} > 0$. To confirm $s^* < 1$, observe that $s^* < 1 \iff C^2(A - B) < B^2 \iff |s_2^2 - s_3^2| < 4 - (s_2 + \epsilon s_3)^2$, which holds for both signs:
+\begin{itemize}[leftmargin=1.8em]
+\item If $\epsilon = +1$: $(s_2^2 - s_3^2) + (s_2 + s_3)^2 = 2 s_2(s_2 + s_3) < 4 s_1^2 < 4$.
+\item If $\epsilon = -1$: $(s_2^2 - s_3^2) + (s_2 - s_3)^2 = 2 s_2(s_2 - s_3) \le 2 s_2^2 < 2 < 4$.
+\end{itemize}
+Thus $s^* \in (0, 1)$. Exactly as in Theorem~\ref{thm:unital-dichotomy}, $B > C^2$ implies $\sqrt{A - B(s^*)^2} > C s^*$, so $\mu_1(s^*) > \mu_2(s^*) > \mu_3(s^*)$, while $\sqrt{A - B(s^*)^2} + C s^* = 2 s_1 \sqrt{1 + C^2/B} > 2 s_1 > 2 s_1^2$ implies $\mu_2(s^*) > \mu_4(s^*)$. Hence $S_2 = \mu_1(s^*) + \mu_2(s^*)$ holds with exact equality, simplifying to~\eqref{eq:thm2-S2}.
+\end{proof}
+
+\begin{corollary}[Sharp Failure of Opposite-Sign Depolarizing Channels]
+\label{cor:opposite-sign}
+For every $q \in (0, 1/3]$, the opposite-sign two-qubit depolarizing channel $\cD_{q, 2} \otimes \cD_{-q, 2}$ strictly violates exact output majorization at $k = 2$, with exact closed-form value
+\begin{equation}
+\label{eq:opposite-sign-S2}
+S_2\!\left((\cD_{q,2} \otimes \cD_{-q,2})(\ketbra{\psi_{\theta^*}}{\psi_{\theta^*}})\right)
+\;=\; \frac{1}{2} + \frac{q}{2}\sqrt{1 + q^2}
+\;>\; \frac{1 + q}{2} \;=\; S_2^{\mathrm{prod}}(\cD_{q,2} \otimes \cD_{-q,2}).
+\end{equation}
+In particular, at the CPTP boundary $q = 1/3$,
+\[
+S_2\!\left((\cD_{1/3,2} \otimes \cD_{-1/3,2})(\ketbra{\psi_{\theta^*}}{\psi_{\theta^*}})\right)
+\;=\; \frac{1}{2} + \frac{\sqrt{10}}{18} \;\approx\; 0.6756821 \;>\; \frac{2}{3} \;=\; S_2^{\mathrm{prod}}.
+\]
+\end{corollary}
+
+\begin{proof}
+For any qubit state $\sigma$, conjugating the output of $\cD_{-q,2}(\sigma) = -q\sigma + \frac{1+q}{2}I_2$ by the Pauli unitary $Y$ yields
+\[
+Y \cD_{-q,2}(\sigma) Y \;=\; \Lambda_{(q,\, -q,\, q)}(\sigma),
+\]
+because $Y X Y = -X$, $Y Y Y = Y$, and $Y Z Y = -Z$. Applying Theorem~\ref{thm:inductive-refutation} with $s_1 = s_2 = s_3 = q \in (0, 1/3]$ and $\epsilon = -1$ gives
+\[
+S_2 \;=\; \frac{1}{2} + \frac{q}{2}\sqrt{1 + \frac{(2q)^2}{4 - 0^2}} \;=\; \frac{1}{2} + \frac{q}{2}\sqrt{1 + q^2} \;>\; \frac{1 + q}{2}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Global versus partial transposition]
+Corollary~\ref{cor:opposite-sign} illuminates the subtle role of transposition in Theorem~\ref{thm:unital-dichotomy}(2): for an axisymmetric negative-determinant channel $\Lambda^{\otimes n}$, factoring out the \emph{global} transpose $T^{\otimes n}$ preserves positivity of every entangled input $\rho_n$. By contrast, in $\cD_{s_1,2} \otimes \Lambda_{(s_2,-s_2,s_1)}$ (or $\cD_{q,2}\otimes\cD_{-q,2}$), factoring out a transpose produces the \emph{partial} transpose $(\id \otimes T)(\rho_2)$, which need not be positive semidefinite on entangled states---precisely enabling the violation~\eqref{eq:thm2-S2} and~\eqref{eq:opposite-sign-S2}.
+\end{remark}
+
+Table~\ref{tab:witnesses} collects explicit counterexample witnesses for Theorems~\ref{thm:unital-dichotomy} and~\ref{thm:inductive-refutation}, each certified to $60$ decimal digits in \texttt{mpmath.iv} interval arithmetic via \texttt{certify\_all\_theorems.py}.
+
+\begin{table}[ht]
+\centering
+\caption{Explicit $60$-digit \texttt{mpmath.iv}-certified counterexamples for Theorems~\ref{thm:unital-dichotomy} and~\ref{thm:inductive-refutation}.}
+\label{tab:witnesses}
+\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Channel & $(n, k)$ & Exact $S_2(\text{ent})$ & $S_2^{\mathrm{prod}}$ & Certified Excess Lower Bound \\
+\midrule
+$\Lambda_{(2/5, 2/5, 0)}^{\otimes 2}$ \emph{(EB)} & $(2,2)$ & $\frac{1}{2} + \frac{1}{2\sqrt{6}}$ & $\frac{7}{10}$ & $+4.124145231931508 \times 10^{-3}$ \\
+$\Lambda_{(3/5, 2/5, 1/5)}^{\otimes 2}$ & $(2,2)$ & $\frac{1}{2} + \frac{3}{10}\sqrt{\frac{884}{875}}$ & $\frac{4}{5}$ & $+1.538910069188725 \times 10^{-3}$ \\
+$\Lambda_{(1/2, 1/2, 0)}^{\otimes 2}$ & $(2,2)$ & $\frac{1}{2} + \frac{1}{4}\sqrt{\frac{16}{15}}$ & $\frac{3}{4}$ & $+8.198889747161125 \times 10^{-3}$ \\
+$\Lambda_{(2/5, 2/5, 0)}^{\otimes 3}$ \emph{(EB)} & $(3,2)$ & $\frac{7}{10}\bigl(\frac{1}{2} + \frac{1}{2\sqrt{6}}\bigr)$ & $\frac{49}{100}$ & $+2.886901662352055 \times 10^{-3}$ \\
+$\Lambda_{(2/5, 2/5, 0)}^{\otimes 10}$ \emph{(EB)} & $(10,2)$ & $\bigl(\frac{7}{10}\bigr)^8\bigl(\frac{1}{2} + \frac{1}{2\sqrt{6}}\bigr)$ & $\bigl(\frac{7}{10}\bigr)^9$ & $+2.377487655718399 \times 10^{-4}$ \\
+$\cD_{3/5,2} \otimes \Lambda_{(3/5, 2/5, 1/5)}$ & $(2,2)$ & $\frac{1}{2} + \frac{3}{10}\sqrt{\frac{92}{91}}$ & $\frac{4}{5}$ & $+1.643847921702174 \times 10^{-3}$ \\
+$\cD_{2/5,2} \otimes \Lambda_{(2/5, 1/5, -1/5)}$ & $(2,2)$ & $\frac{1}{2} + \frac{\sqrt{26}}{25}$ & $\frac{7}{10}$ & $+3.960780543711393 \times 10^{-3}$ \\
+$\cD_{1/3,2} \otimes \cD_{-1/3,2}$ & $(2,2)$ & $\frac{1}{2} + \frac{\sqrt{10}}{18}$ & $\frac{2}{3}$ & $+9.015425564909962 \times 10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Theorem 3: Full Same-Sign Two-Copy Depolarizing Majorization}
+\label{sec:two-copy-depol}
+
+Fujiwara and Hashizum\'e~\cite{FujiwaraHashizume2002} proved exact output majorization for homogeneous two-copy depolarizing channels $\cD_{q,d}^{\otimes 2}$ with $q \in [0, 1]$ and $d \ge 2$. Contrasting sharply with Corollary~\ref{cor:opposite-sign} (which shows failure whenever $q_1 q_2 < 0$ at $q_1 = -q_2$), we now extend~\cite{FujiwaraHashizume2002} to \emph{all} heterogeneous dimensions $d_1, d_2 \ge 2$ and \emph{all same-sign} CPTP parameters $q_1 q_2 \ge 0$, including the full negative CPTP quadrant.
+
+\begin{theorem}[Full Same-Sign Two-Copy Depolarizing Majorization]
+\label{thm:two-copy-depol}
+Let $d_1, d_2 \ge 2$, and let $q_1 \in [-\frac{1}{d_1^2-1}, 1]$ and $q_2 \in [-\frac{1}{d_2^2-1}, 1]$ satisfy $q_1 q_2 \ge 0$. Then for every bipartite state $\rho \in \states{\C^{d_1} \otimes \C^{d_2}}$,
+\begin{equation}
+\label{eq:thm3-maj}
+\lambda^\downarrow\!\left((\cD_{q_1,d_1} \otimes \cD_{q_2,d_2})(\rho)\right)
+\;\prec\;
+\lambda^\downarrow\!\left(\cD_{q_1,d_1}(\ketbra{0}{0}) \otimes \cD_{q_2,d_2}(\ketbra{0}{0})\right).
+\end{equation}
+In particular, $\cD_{q,d}^{\otimes 2}$ satisfies exact output majorization across the entire CPTP interval $q \in [-\frac{1}{d^2-1}, 1]$ for every $d \ge 2$, and the same-sign hypothesis $q_1 q_2 \ge 0$ is sharp by Corollary~\ref{cor:opposite-sign}.
+\end{theorem}
+
+\begin{proof}
+First suppose $q_1 = 0$ (the case $q_2 = 0$ is symmetric). Then $(\cD_{0,d_1}\otimes\cD_{q_2,d_2})(\rho) = \frac{I_{d_1}}{d_1}\otimes \cD_{q_2,d_2}(\rho_2)$, where $\rho_2 = \Tr_1(\rho) \prec \ketbra{0}{0}$. Because $\sigma \mapsto q_2\sigma + \frac{1-q_2}{d_2}I_{d_2}$ preserves majorization for both $q_2 \ge 0$ and $q_2 < 0$ (by negation-invariance of $\prec$), tensoring with $\frac{I_{d_1}}{d_1}$ immediately yields~\eqref{eq:thm3-maj}.
+
+Assume henceforth $q_1 q_2 > 0$. By convexity of $S_k$ and local unitary covariance of $\cD_{q_\ell,d_\ell}$, it suffices to take a pure state in Schmidt form $\ket{\psi} = \sum_{i=1}^d \sqrt{p_i}\ket{i,i}$ where $d := \min(d_1, d_2)$, $p_1 \ge \dots \ge p_d \ge 0$, $\sum_{i=1}^d p_i = 1$, and we set $p_i := 0$ for $i > d$. Define
+\[
+c_\ell := \frac{1-q_\ell}{d_\ell} > 0, \qquad a_\ell := q_\ell + c_\ell = \frac{1 + (d_\ell - 1)q_\ell}{d_\ell} \ge \frac{1}{d_\ell + 1} > 0 \qquad (\ell = 1, 2),
+\]
+and set $Q := q_1 q_2 > 0$, $A_1 := q_1 c_2$, $A_2 := c_1 q_2$, $C := c_1 c_2 > 0$, and $D_p^{(\ell)} := \diag(p_1, \dots, p_{d_\ell})$. Then
+\[
+(\cD_{q_1,d_1} \otimes \cD_{q_2,d_2})(\ketbra{\psi}{\psi})
+\;=\; Q\ketbra{\psi}{\psi} + A_1\bigl(D_p^{(1)}\otimes I_{d_2}\bigr) + A_2\bigl(I_{d_1}\otimes D_p^{(2)}\bigr) + C\bigl(I_{d_1}\otimes I_{d_2}\bigr).
+\]
+This operator decomposes orthogonally on $\C^{d_1}\otimes\C^{d_2} = \cH_{\mathrm{diag}} \oplus \cH_{\mathrm{off}}$, where $\cH_{\mathrm{diag}} = \operatorname{span}\{\ket{i,i} : 1 \le i \le d\}$ and $\cH_{\mathrm{off}} = \operatorname{span}\{\ket{i,j} : 1 \le i \le d_1,\, 1 \le j \le d_2,\, i \ne j\}$:
+\begin{itemize}[leftmargin=1.8em]
+\item On $\cH_{\mathrm{off}}$, $\ketbra{\psi}{\psi}$ vanishes, giving exact diagonal eigenvalues $\lambda_{i,j} = C + A_1 p_i + A_2 p_j$ ($i \ne j$).
+\item On $\cH_{\mathrm{diag}}$, the restriction is the $d\times d$ rank-$1$ PSD perturbation of a diagonal matrix
+\[
+M(p) \;=\; \diag\bigl(C + (A_1 + A_2)p_i\bigr)_{i=1}^d + Q\sqrt{p}\sqrt{p}^T,
+\qquad \Tr(M(p)) = Q + A_1 + A_2 + d C.
+\]
+\end{itemize}
+For the product state $e_1 = (1, 0, \dots, 0)$, the output eigenvalues are $a_1 a_2 = C + A_1 + A_2 + Q$ (mult.\ $1$), $a_1 c_2 = C + A_1$ (mult.\ $d_2 - 1$), $c_1 a_2 = C + A_2$ (mult.\ $d_1 - 1$), and $c_1 c_2 = C$ (mult.\ $(d_1 - 1)(d_2 - 1)$).
+
+\medskip
+\noindent\textbf{Case 1: Positive quadrant ($q_1, q_2 \in (0, 1]$).}
+Here $A_1, A_2 > 0$; relabeling $(1, 2)$ if necessary, assume $A_1 \ge A_2 > 0$. Then $a_1 a_2 > a_1 c_2 \ge c_1 a_2 > c_1 c_2$, so the Ky Fan partial sums of the product output are $S_k(e_1) = Q + k C + \Phi_+(k)$, where
+\[
+\Phi_+(k) \;=\; \begin{cases}
+k A_1 + A_2, & 1 \le k \le d_2, \\
+d_2 A_1 + (k + 1 - d_2) A_2, & d_2 \le k \le d_1 + d_2 - 1, \\
+d_2 A_1 + d_1 A_2, & d_1 + d_2 - 1 \le k \le d_1 d_2.
+\end{cases}
+\]
+Let $\mu_1 \ge \dots \ge \mu_d$ be the eigenvalues of $M(p)$. Since $Q\sqrt{p}\sqrt{p}^T \succeq 0$ and $A_1 + A_2 > 0$, Cauchy's interlacing theorem gives $\mu_t \ge C + (A_1 + A_2)p_t$ for all $1 \le t \le d$. Hence for any $1 \le r \le d$,
+\begin{equation}
+\label{eq:thm3-interlacing}
+\sum_{t=1}^r \mu_t \;=\; \Tr(M(p)) - \sum_{t=r+1}^d \mu_t
+\;\le\; Q + r C + (A_1 + A_2)\sum_{t=1}^r p_t.
+\end{equation}
+Fix $1 \le k \le d_1 d_2$, and suppose $S_k(p)$ sums the top $r$ eigenvalues of $M(p)$ ($0 \le r \le \min(k, d)$) and $k - r$ distinct off-diagonal eigenvalues indexed by $E \subseteq \{(i, j) : i \ne j\}$ with $|E| = k - r$.
+\begin{itemize}[leftmargin=1.8em]
+\item If $r \ge 1$, then~\eqref{eq:thm3-interlacing} gives $S_k(p) \le Q + k C + \sum_{u=1}^d (\alpha_u A_1 + \beta_u A_2)p_u$, where for each $u \in \{1, \dots, d\}$:
+\[
+\alpha_u := \mathbf{1}_{u \le r} + \#\{j \ne u : (u, j) \in E\},
+\qquad
+\beta_u := \mathbf{1}_{u \le r} + \#\{i \ne u : (i, u) \in E\}.
+\]
+Since $u \le d = \min(d_1, d_2)$ and $(u, u) \notin E$, the index sets contributing to $\alpha_u$ and $\beta_u$ are disjoint subsets of $E$, yielding $\alpha_u \le \min(1 + k - r,\, d_2) \le \min(k, d_2)$, $\beta_u \le d_1$, and $\alpha_u + \beta_u \le 2 + (k - r) \le k + 1$. Writing $\alpha_u A_1 + \beta_u A_2 = \alpha_u(A_1 - A_2) + (\alpha_u + \beta_u)A_2$ (with $A_1 - A_2 \ge 0$ and $A_2 > 0$) gives
+\[
+\alpha_u A_1 + \beta_u A_2 \;\le\; \min(k, d_2)(A_1 - A_2) + \min(k + 1,\, d_1 + d_2) A_2 \;=\; \Phi_+(k)
+\]
+in all three regimes of $k$. Since $p_u \ge 0$ and $\sum_{u=1}^d p_u = 1$, $S_k(p) \le Q + k C + \Phi_+(k) = S_k(e_1)$.
+\item If $r = 0$, then $S_k(p) = k C + \sum_{u=1}^d (\alpha_u A_1 + \beta_u A_2)p_u$ with $\alpha_u \le \min(k, d_2 - 1)$, $\beta_u \le \min(k, d_1 - 1)$, and $\alpha_u + \beta_u \le k$; hence $\alpha_u A_1 + \beta_u A_2 \le \Phi_+(k)$, and since $Q > 0$, each coefficient is no larger than that of $S_k(e_1)$, giving $S_k(p) \le S_k(e_1)$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Case 2: Negative CPTP quadrant ($q_\ell \in [-\frac{1}{d_\ell^2-1}, 0)$ for $\ell = 1, 2$).}
+Here $A_1, A_2 < 0$, so $0 < a_\ell < c_\ell$ and $a_1 a_2 < \min(a_1 c_2, c_1 a_2) \le \max(a_1 c_2, c_1 a_2) < c_1 c_2 = C$. We first prove that every output eigenvalue is bounded above by $C$:
+\begin{itemize}[leftmargin=1.8em]
+\item On $\cH_{\mathrm{off}}$, $\lambda_{i,j} = C + A_1 p_i + A_2 p_j \le C$ because $A_1, A_2 < 0$.
+\item On $\cH_{\mathrm{diag}}$, for any unit vector $u \in \C^d$, Cauchy--Schwarz gives $|\sum_{i=1}^d \sqrt{p_i} u_i|^2 \le d \sum_{i=1}^d p_i |u_i|^2$, whence
+\[
+u^*\bigl(M(p) - C I_d\bigr)u
+\;=\; (A_1 + A_2)\sum_{i=1}^d p_i |u_i|^2 + Q\Bigl|\sum_{i=1}^d \sqrt{p_i} u_i\Bigr|^2
+\;\le\; (A_1 + A_2 + d Q)\sum_{i=1}^d p_i |u_i|^2.
+\]
+Let $\ell^* \in \{1, 2\}$ satisfy $d_{\ell^*} = d = \min(d_1, d_2)$, let $\bar{\ell} = 3 - \ell^*$, and put $r_\ell := -q_\ell \in (0, \frac{1}{d_\ell^2 - 1}]$. Then
+\[
+A_1 + A_2 + d Q
+\;=\; -\frac{r_{\ell^*}}{d_{\bar{\ell}}}(1 + r_{\bar{\ell}}) - r_{\bar{\ell}}\left(\frac{1}{d} - \frac{d^2 - 1}{d}\,r_{\ell^*}\right) \;<\; 0,
+\]
+because $r_{\ell^*} \le \frac{1}{d^2 - 1}$ makes the second parenthesis nonnegative while the first term is strictly negative. Therefore $M(p) \preceq C I_d$.
+\end{itemize}
+
+Consequently, for all $1 \le k \le (d_1 - 1)(d_2 - 1)$, $S_k(p) \le k C = S_k(e_1)$. For the remaining nontrivial indices $(d_1 - 1)(d_2 - 1) < k < d_1 d_2$ (as $k = d_1 d_2$ is the trace identity $S_{d_1 d_2} = 1$), set $m := d_1 d_2 - k \in \{1, \dots, d_1 + d_2 - 2\}$; it is equivalent to prove $B_m(p) \ge B_m(e_1)$, where $B_m(p) := 1 - S_k(p)$ is the sum of the \emph{bottom} $m$ eigenvalues. Relabeling $(1, 2)$ if needed, assume $A_1 \le A_2 < 0$ (i.e., $|A_1| \ge |A_2| > 0$). Then $B_m(e_1) = Q + m C - \Phi_-(m)$, where
+\[
+\Phi_-(m) \;=\; \begin{cases}
+m |A_1| + |A_2|, & 1 \le m \le d_2, \\
+d_2 |A_1| + (m + 1 - d_2)|A_2|, & d_2 \le m \le d_1 + d_2 - 1.
+\end{cases}
+\]
+Let $\nu_1 \le \dots \le \nu_d \le C$ be the eigenvalues of $M(p)$ in non-decreasing order, and suppose $B_m(p)$ consists of $\nu_1, \dots, \nu_r$ ($0 \le r \le \min(m, d)$) plus $m - r$ distinct off-diagonal eigenvalues indexed by $E \subseteq \{(i, j) : i \ne j\}$ with $|E| = m - r$. For each $u \in \{1, \dots, d\}$, set $\alpha_u := \#\{j \ne u : (u, j) \in E\} \le d_2 - 1$ and $\beta_u := \#\{i \ne u : (i, u) \in E\} \le d_1 - 1$, so $\alpha_u + \beta_u \le |E| = m - r$.
+\begin{itemize}[leftmargin=1.8em]
+\item If $r \ge 1$, then $\nu_t \le C$ for $t > r$ implies
+\[
+\sum_{t=1}^r \nu_t \;=\; \Tr(M(p)) - \sum_{t=r+1}^d \nu_t \;\ge\; Q + A_1 + A_2 + r C.
+\]
+Adding the off-diagonal sum yields
+\[
+B_m(p) \;\ge\; Q + m C - \sum_{u=1}^d \bigl(\tilde{\alpha}_u |A_1| + \tilde{\beta}_u |A_2|\bigr) p_u,
+\]
+where $\tilde{\alpha}_u := 1 + \alpha_u \in [1, d_2]$, $\tilde{\beta}_u := 1 + \beta_u \in [1, d_1]$, and $\tilde{\alpha}_u + \tilde{\beta}_u \le 2 + m - r \le m + 1$ (hence $\tilde{\alpha}_u \le m$). Thus
+\[
+\tilde{\alpha}_u |A_1| + \tilde{\beta}_u |A_2|
+\;=\; \tilde{\alpha}_u(|A_1| - |A_2|) + (\tilde{\alpha}_u + \tilde{\beta}_u)|A_2|
+\;\le\; \min(m, d_2)(|A_1| - |A_2|) + (m + 1)|A_2| \;=\; \Phi_-(m),
+\]
+giving $B_m(p) \ge Q + m C - \Phi_-(m) = B_m(e_1)$.
+
+\item If $r = 0$, then $B_m(p) = m C - \sum_{u=1}^d (\alpha_u |A_1| + \beta_u |A_2|) p_u$ with $\alpha_u \le d_2 - 1$, $\beta_u \le d_1 - 1$, and $\alpha_u + \beta_u \le m$. Hence
+\[
+\alpha_u |A_1| + \beta_u |A_2|
+\;\le\; \min(m, d_2 - 1)(|A_1| - |A_2|) + m|A_2|
+\;=\; \begin{cases}
+m |A_1|, & 1 \le m \le d_2 - 1, \\
+(d_2 - 1)|A_1| + (m + 1 - d_2)|A_2|, & d_2 \le m \le d_1 + d_2 - 1.
+\end{cases}
+\]
+Comparing against $B_m(e_1) = Q + m C - \Phi_-(m)$ gives:
+\begin{itemize}[leftmargin=1.5em]
+\item For $1 \le m \le d_2 - 1$: $B_m(p) - B_m(e_1) \ge |A_2| - Q = -(Q + A_2) = -q_2(q_1 + c_1) = -q_2 a_1 > 0$.
+\item For $d_2 \le m \le d_1 + d_2 - 1$: $B_m(p) - B_m(e_1) \ge |A_1| - Q = -(Q + A_1) = -q_1(q_2 + c_2) = -q_1 a_2 > 0$.
+\end{itemize}
+\end{itemize}
+In all cases $B_m(p) \ge B_m(e_1)$, completing the proof.
+\end{proof}
+
+\section{Theorem 4: The Three-Qubit Case via Spin Flip, Negative-CPTP Extension, and 5-Qubit Identities}
+\label{sec:spinflip}
+
+For any $n \ge 2$, $d \ge 2$, and $0 \le m \le n$, define the weight-$m$ partial-trace operator on $(\C^d)^{\otimes n}$ by
+\begin{equation}
+\label{eq:Tm-def}
+T_m(X) \;:=\; \sum_{\substack{S \subseteq [n] \\ |S| = m}} \Tr_S(X) \otimes I_S.
+\end{equation}
+Expanding the tensor power~\eqref{eq:depol-def} with $c := \frac{1-q}{d}$ yields
+\begin{equation}
+\label{eq:depol-Tm-expansion}
+\cD_{q,d}^{\otimes n}(\rho) \;=\; \sum_{m=0}^n q^{n-m} c^m T_m(\rho).
+\end{equation}
+On the product state $\ketbra{0^n}{0^n}$, every $T_m(\ketbra{0^n}{0^n})$ is diagonal in the computational basis with eigenvalue $\binom{n - w(x)}{m - w(x)}$ on $\ket{x}$ (for Hamming weight $w(x) \le m$, and $0$ otherwise), which is \emph{non-increasing in $w(x)$ for every $m$}. Therefore all $T_m(\ketbra{0^n}{0^n})$ are simultaneously diagonalized in the exact same non-increasing eigenvalue order, so Ky Fan's subadditivity inequality $\lambda^\downarrow(A + B) \prec \lambda^\downarrow(A) + \lambda^\downarrow(B)$ yields the implication
+\begin{equation}
+\label{eq:Tm-reduction}
+\Bigl(\forall m \in \{1, \dots, n-2\},\ T_m(\rho) \prec T_m(\ketbra{0^n}{0^n})\Bigr)
+\;\Longrightarrow\;
+\cD_{q,d}^{\otimes n}(\rho) \prec \cD_{q,d}^{\otimes n}(\ketbra{0^n}{0^n})
+\quad \forall q \in [0, 1].
+\end{equation}
+Indeed, the boundary terms $m = 0$, $m = n$, and $m = n-1$ hold automatically for all $(n, d)$: $T_0(\rho) = \rho \prec \ketbra{0^n}{0^n}$, $T_n(\rho) = I_{d^n}$, and for $T_{n-1}(\rho) = \sum_{i=1}^n \rho_i \otimes I_{[n]\setminus\{i\}}$ (with $\rho_i := \Tr_{[n]\setminus\{i\}}(\rho)$), spectral decomposition $\rho_i = \sum_{a=0}^{d-1} p_{i,a} U_{i,a}\ketbra{0}{0}U_{i,a}^*$ expresses $T_{n-1}(\rho)$ explicitly as a convex combination of unitary conjugates of $T_{n-1}(\ketbra{0^n}{0^n})$:
+\begin{equation}
+\label{eq:T-n-minus-1}
+T_{n-1}(\rho) \;=\; \sum_{a_1,\dots,a_n = 0}^{d-1} \Bigl(\prod_{i=1}^n p_{i,a_i}\Bigr) \Bigl(\bigotimes_{i=1}^n U_{i,a_i}\Bigr) T_{n-1}(\ketbra{0^n}{0^n}) \Bigl(\bigotimes_{i=1}^n U_{i,a_i}\Bigr)^*,
+\end{equation}
+whence $T_{n-1}(\rho) \prec T_{n-1}(\ketbra{0^n}{0^n})$ follows immediately from convexity of $S_k$.
+
+\paragraph{Relation to Song--Chen.} Song and Chen~\cite[Prop.~3, Eq.~(15)]{SongChen2026} prove that for every three-qubit state $\rho$ and all weights $a, b, c \ge 0$ with $a + b + c = 1$,
+\[
+a\,\rho_{AB}\otimes I_C + b\,\rho_{AC}\otimes I_B + c\,I_A\otimes\rho_{BC} \;\prec\; a\,\ketbra{00}{00}\otimes I_C + b\,\ketbra{00}{00}\otimes I_B + c\,I_A\otimes\ketbra{00}{00}
+\]
+(tensor factors ordered as $A, B, C$; the right side is the left side evaluated at $\rho = \ketbra{000}{000}$). With $a = b = c = \frac{1}{3}$ the left side is $\frac{1}{3}T_1(\rho)$ and the right side is $\frac{1}{3}T_1(\ketbra{000}{000})$, so $T_1(\rho) \prec T_1(\ketbra{000}{000})$ for $n = 3$. Since $m = 1$ is the only nontrivial index in~\eqref{eq:Tm-reduction} at $n = 3$, this implies exact output majorization for $\cD_{q,2}^{\otimes 3}$ for all $q \in [0,1]$, i.e.\ the $(n, d) = (3, 2)$ case of the conjecture of~\cite{SongWangTomamichelFang2026}. This consequence is not stated in~\cite{SongChen2026}, and the second arXiv version of~\cite{SongWangTomamichelFang2026} still lists $n \ge 3$ as open. Our contribution in this section is accordingly modest: (i) we record the corollary explicitly; (ii) we give a short self-contained proof of the uniform-weight case via a spin-flip identity (the mechanism, a spin flip followed by Weyl inequalities, is close to that of~\cite{SongChen2026}); and (iii) we extend the statement to the negative CPTP range $q \in [-1/3, 0)$, which lies outside the conjecture as stated in~\cite{SongWangTomamichelFang2026}. We also record two five-qubit spin-flip identities.
+
+\begin{lemma}[3-Qubit Spin-Flip Spectral Identity]
+\label{lem:3qubit-spinflip}
+Let $\tilde{X} := Y^{\otimes 3} X^T Y^{\otimes 3}$ on $(\C^2)^{\otimes 3}$. Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item For every $X \in M_8(\C)$,
+\begin{equation}
+\label{eq:3qubit-id}
+T_1(X) + T_1(\tilde{X}) \;=\; \Tr(X)\,I_8 + 2\bigl(X + \tilde{X}\bigr).
+\end{equation}
+\item For every pure $3$-qubit state $\rho = \ketbra{\psi}{\psi}$, the spin-flipped state $\ket{\tilde{\psi}} := Y^{\otimes 3}\ket{\psi^*}$ satisfies $\braket{\psi}{\tilde{\psi}} = 0$, so $\rho + \tilde{\rho}$ is a rank-$2$ orthogonal projector and
+\begin{equation}
+\label{eq:3qubit-spec}
+\spec\!\bigl(T_1(\rho) + T_1(\tilde{\rho})\bigr) \;=\; (3,\, 3,\, 1,\, 1,\, 1,\, 1,\, 1,\, 1).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any $n$-qubit Pauli operator $P \in \{I, X, Y, Z\}^{\otimes n}$ of Hamming weight $w = \wt(P)$ (number of non-identity tensor factors), $\Tr_S(P)\otimes I_S$ equals $2^m P$ if $\supp(P) \cap S = \emptyset$ and $0$ otherwise; hence
+\begin{equation}
+\label{eq:Tm-Pauli-weight}
+T_m(P) \;=\; 2^m \binom{n - w}{m} P
+\qquad\text{(with } \binom{a}{m} = 0 \text{ for } a < m\text{)}.
+\end{equation}
+Moreover, since $Y I^T Y = I$ and $Y \sigma_\alpha^T Y = -\sigma_\alpha$ for $\alpha \in \{x, y, z\}$, the map $X \mapsto Y^{\otimes n} X^T Y^{\otimes n}$ acts on weight-$w$ Paulis as $\tilde{P} = (-1)^w P$.
+
+For $n = 3$, expand $X = \frac{1}{8}(\Tr(X)I_8 + \Sigma_1 + \Sigma_2 + \Sigma_3)$ where $\Sigma_w$ collects all weight-$w$ Pauli terms. Then $X + \tilde{X} = \frac{1}{4}(\Tr(X)I_8 + \Sigma_2)$. Applying~\eqref{eq:Tm-Pauli-weight} with $n = 3, m = 1$ gives $T_1(I_8) = 6 I_8$ and $T_1(\Sigma_2) = 2\Sigma_2$, whence
+\[
+T_1(X) + T_1(\tilde{X}) = T_1(X + \tilde{X}) = \frac{1}{4}\bigl(6\Tr(X)I_8 + 2\Sigma_2\bigr) = \Tr(X)I_8 + 2(X + \tilde{X}),
+\]
+proving~(1). For~(2), since $Y^T = -Y$ and $3$ is odd, $(Y^{\otimes 3})^T = -Y^{\otimes 3}$ is skew-symmetric; thus $\braket{\psi}{\tilde{\psi}} = \psi^\dagger Y^{\otimes 3}\psi^* = (\psi^\dagger Y^{\otimes 3}\psi^*)^T = -\psi^\dagger Y^{\otimes 3}\psi^* = 0$. Hence $\rho + \tilde{\rho} = \ketbra{\psi}{\psi} + \ketbra{\tilde{\psi}}{\tilde{\psi}}$ is a rank-$2$ orthogonal projector, so $I_8 + 2(\rho + \tilde{\rho})$ has spectrum $(3, 3, 1, 1, 1, 1, 1, 1)$.
+\end{proof}
+
+\begin{theorem}[Three-qubit depolarizing majorization, including $q < 0$]
+\label{thm:three-qubit-spinflip}
+For every $3$-qubit state $\rho \in \states{(\C^2)^{\otimes 3}}$ and every $q \in [-1/3, 1]$:
+\begin{equation}
+\label{eq:thm4-maj}
+\lambda^\downarrow\!\left(\cD_{q,2}^{\otimes 3}(\rho)\right)
+\;\prec\;
+\lambda^\downarrow\!\left(\cD_{q,2}^{\otimes 3}(\ketbra{000}{000})\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First let $q \in [0, 1]$ (for this range the statement also follows from~\cite[Prop.~3]{SongChen2026}, as explained above). By~\eqref{eq:Tm-reduction} and convexity, it suffices to prove $T_1(\rho) \prec T_1(\ketbra{000}{000})$ for pure $\rho = \ketbra{\psi}{\psi}$. Set $X := T_1(\rho) \succeq 0$ and $\tilde{X} := T_1(\tilde{\rho}) = Y^{\otimes 3} X^T Y^{\otimes 3} \succeq 0$. Since $Y^{\otimes 3}$ is unitary and Hermitian, $X$ and $\tilde{X}$ share the same eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_8 \ge 0$ with $\sum_{j=1}^8 \lambda_j = \Tr(X) = 6$. By Lemma~\ref{lem:3qubit-spinflip}, $C := X + \tilde{X}$ has spectrum $(3, 3, 1, 1, 1, 1, 1, 1)$. Comparing with $\lambda^\downarrow(T_1(\ketbra{000}{000})) = (3, 1, 1, 1, 0, 0, 0, 0)$, whose partial sums are $(3, 4, 5, 6, 6, 6, 6, 6)$:
+\begin{itemize}[leftmargin=1.8em]
+\item $k = 1$: Since $\tilde{X} \succeq 0$, $X \preceq C$, so $\lambda_1 \le \lambda_1(C) = 3$.
+\item $k = 2$: By Weyl's inequality ($\lambda_{i+j-1}(X + \tilde{X}) \le \lambda_i(X) + \lambda_j(\tilde{X})$ for $i + j - 1 \le 8$), taking $(i, j) = (3, 6)$ and $(4, 5)$ gives $1 = \lambda_8(C) \le \lambda_3 + \lambda_6$ and $1 = \lambda_8(C) \le \lambda_4 + \lambda_5$. Since $\lambda_7, \lambda_8 \ge 0$,
+\[
+\lambda_1 + \lambda_2 \;=\; 6 - (\lambda_3 + \lambda_6) - (\lambda_4 + \lambda_5) - \lambda_7 - \lambda_8 \;\le\; 6 - 1 - 1 \;=\; 4.
+\]
+\item $k = 3$: Since $X \preceq C$, Weyl monotonicity gives $\lambda_3 \le \lambda_3(C) = 1$, hence $\lambda_1 + \lambda_2 + \lambda_3 \le 4 + 1 = 5$.
+\item $k \ge 4$: $\sum_{j=1}^k \lambda_j \le \Tr(X) = 6$.
+\end{itemize}
+Thus $T_1(\rho) \prec T_1(\ketbra{000}{000})$, establishing~\eqref{eq:thm4-maj} for all $q \in [0, 1]$.
+
+Finally, for negative $q = -r$ with $r \in (0, 1/3]$, observe that $Y\sigma^T Y = I_2 - \sigma$ for every trace-$1$ matrix $\sigma \in M_2(\C)$, so
+\begin{equation}
+\label{eq:neg-q-sym}
+\cD_{-r,2}(\sigma) \;=\; -r\sigma + \frac{1+r}{2}I_2 \;=\; r(I_2 - \sigma) + \frac{1-r}{2}I_2 \;=\; \cD_{r,2}(Y\sigma^T Y).
+\end{equation}
+Taking tensor powers yields $\cD_{-r,2}^{\otimes n}(\rho_n) = \cD_{r,2}^{\otimes n}(Y^{\otimes n}\rho_n^T Y^{\otimes n})$ for \emph{every} $n \ge 1$. Because global transposition $\rho_n \mapsto \rho_n^T$ preserves positivity and maps $\ketbra{000}{000}$ to the pure product state $Y^{\otimes 3}\ketbra{000}{000}Y^{\otimes 3} = \ketbra{111}{111}$, the $q \in [-1/3, 0)$ case follows immediately from the $q \in (0, 1/3]$ case.
+\end{proof}
+
+\begin{remark}[Extension of any future $n$-qubit positive-$q$ theorem]
+Identity~\eqref{eq:neg-q-sym} is independent of $n$: any future proof of exact majorization for $\cD_{q,2}^{\otimes n}$ on $q \in (0, 1/3]$ automatically extends to the entire negative CPTP range $q \in [-1/3, 0)$.
+\end{remark}
+
+For any \emph{odd} $n$, $(Y^{\otimes n})^T = (-Y)^{\otimes n} = -Y^{\otimes n}$ remains skew-symmetric, so $\braket{\psi}{Y^{\otimes n}|\psi^*} = 0$ and $\rho + \tilde{\rho}$ is always a rank-$2$ orthogonal projector for every pure $n$-qubit state $\rho = \ketbra{\psi}{\psi}$. For $n = 3$, only two even Pauli weights ($w \in \{0, 2\}$) survive in $X + \tilde{X}$, allowing $T_1(X + \tilde{X})$ to lie in $\operatorname{span}\{I_8, X + \tilde{X}\}$ by itself. For $n = 5$, three even weights ($w \in \{0, 2, 4\}$) survive, locking $T_1, T_2, T_3$ together via two exact coupled operator identities.
+
+\begin{proposition}[Exact 5-Qubit Coupled Spin-Flip Identities]
+\label{prop:5qubit-identities}
+Let $\tilde{X} := Y^{\otimes 5} X^T Y^{\otimes 5}$ on $(\C^2)^{\otimes 5}$. Then for every $X \in M_{32}(\C)$:
+\begin{align}
+3\bigl(T_1(X) + T_1(\tilde{X})\bigr) + \Tr(X)\,I_{32} &\;=\; \bigl(T_2(X) + T_2(\tilde{X})\bigr) + 6\bigl(X + \tilde{X}\bigr), \label{eq:5q-id1} \\
+2\bigl(T_1(X) + T_1(\tilde{X})\bigr) + 4\Tr(X)\,I_{32} &\;=\; \bigl(T_3(X) + T_3(\tilde{X})\bigr) + 4\bigl(X + \tilde{X}\bigr), \label{eq:5q-id2}
+\end{align}
+and in particular, eliminating $T_1$ and $X + \tilde{X}$,
+\begin{equation}
+\label{eq:5q-id3}
+3\bigl(T_3(X) + T_3(\tilde{X})\bigr) \;=\; 2\bigl(T_2(X) + T_2(\tilde{X})\bigr) + 10\Tr(X)\,I_{32}.
+\end{equation}
+Moreover, for every pure $5$-qubit state $\rho = \ketbra{\psi}{\psi}$, $\rho + \tilde{\rho}$ is a rank-$2$ orthogonal projector.
+\end{proposition}
+
+\begin{proof}
+Expand $X = \frac{1}{32}\bigl(\Tr(X)I_{32} + \sum_{w=1}^5 \Sigma_w\bigr)$ in the $5$-qubit Pauli basis, so $X + \tilde{X} = \frac{1}{16}\bigl(\Tr(X)I_{32} + \Sigma_2 + \Sigma_4\bigr)$. Applying~\eqref{eq:Tm-Pauli-weight} with $n = 5$ on the surviving even weights $w \in \{0, 2, 4\}$ gives the eigenvalues $2^m\binom{5-w}{m}$:
+\begin{align*}
+T_1(X + \tilde{X}) &= \tfrac{1}{16}\bigl(10\Tr(X)I_{32} + 6\Sigma_2 + 2\Sigma_4\bigr), \\
+T_2(X + \tilde{X}) &= \tfrac{1}{16}\bigl(40\Tr(X)I_{32} + 12\Sigma_2\bigr), \\
+T_3(X + \tilde{X}) &= \tfrac{1}{16}\bigl(80\Tr(X)I_{32} + 8\Sigma_2\bigr).
+\end{align*}
+Direct linear combination yields
+\[
+3 T_1(X + \tilde{X}) - T_2(X + \tilde{X})
+= \tfrac{1}{16}\bigl(-10\Tr(X)I_{32} + 6\Sigma_2 + 6\Sigma_4\bigr)
+= 6(X + \tilde{X}) - \Tr(X)I_{32},
+\]
+which is~\eqref{eq:5q-id1}, and
+\[
+2 T_1(X + \tilde{X}) - T_3(X + \tilde{X})
+= \tfrac{1}{16}\bigl(-60\Tr(X)I_{32} + 4\Sigma_2 + 4\Sigma_4\bigr)
+= 4(X + \tilde{X}) - 4\Tr(X)I_{32},
+\]
+which is~\eqref{eq:5q-id2}. Taking $3\times$\eqref{eq:5q-id2} minus $2\times$\eqref{eq:5q-id1} gives~\eqref{eq:5q-id3}. Finally, $(Y^{\otimes 5})^T = -Y^{\otimes 5}$ implies $\braket{\psi}{Y^{\otimes 5}|\psi^*} = 0$, so $\rho + \tilde{\rho}$ is a rank-$2$ orthogonal projector.
+\end{proof}
+
+\section{Open Frontier: Weight-$m$ Quantum Edge-Isoperimetric Majorization}
+\label{sec:frontier}
+
+The expansion~\eqref{eq:depol-Tm-expansion}--\eqref{eq:Tm-reduction} reduces the full Depolarizing Majorization Conjecture of~\cite{SongWangTomamichelFang2026} (for all $n \ge 2$, $d \ge 2$, and $q \in [0, 1]$) to a completely \emph{parameter-free} structural conjecture.
+
+\begin{conjecture}[Weight-$m$ Quantum Edge-Isoperimetric Majorization]
+\label{conj:Tm}
+For all $n \ge 2$, $d \ge 2$, $1 \le m \le n - 2$, and every state $\rho \in \states{(\C^d)^{\otimes n}}$,
+\begin{equation}
+\label{eq:conj-Tm}
+\lambda^\downarrow\!\left(T_m(\rho)\right) \;\prec\; \lambda^\downarrow\!\left(T_m(\ketbra{0^n}{0^n})\right).
+\end{equation}
+\end{conjecture}
+
+For $m = 1$ (which alone suffices to prove exact majorization for $\cD_{q,d}^{\otimes 3}$ for every $d \ge 2$), the product spectrum $\lambda^\downarrow(T_1(\ketbra{0^n}{0^n}))$ consists of one eigenvalue $n$ and $n(d-1)$ eigenvalues $1$ (with all remaining eigenvalues $0$). Thus $T_1(\rho) \prec T_1(\ketbra{0^n}{0^n})$ is equivalent to the single convex trace inequality
+\begin{equation}
+\label{eq:T1-trace-pos}
+\Tr\!\left(\bigl(T_1(\rho) - I_{d^n}\bigr)_+\right) \;\le\; n - 1
+\quad\Longleftrightarrow\quad
+\forall\, 0 \preceq P \preceq I_{d^n},\quad \|T_1(P)\|_\infty \;\le\; n - 1 + \Tr(P).
+\end{equation}
+Three structural features illuminate the difficulty of Conjecture~\ref{conj:Tm} beyond $(n, d) = (3, 2)$:
+\begin{enumerate}[leftmargin=1.8em]
+\item \emph{Marginal-compatibility (monogamy) obstruction:} As first established by Song and Chen~\cite{SongChen2026} in disproving the Alhejji--Knill Strong Spin Alignment Conjecture~\cite{AlhejjiKnill2024}, inequality~\eqref{eq:T1-trace-pos} \emph{fails} if the $(n-1)$-body marginals are relaxed to independent, mutually incompatible states: already for $(n, d) = (3, 2)$, independent pure two-qubit states yield $\Tr((I_A\otimes\ketbra{u}{u} + I_B\otimes\ketbra{v}{v} + I_C\otimes\ketbra{w}{w} - I_8)_+) \approx 2.067195 > 2$. Hence any proof of Conjecture~\ref{conj:Tm} for $n = 3, d \ge 3$ or $n \ge 4$ must exploit global quantum marginal compatibility---precisely as Lemma~\ref{lem:3qubit-spinflip} and Proposition~\ref{prop:5qubit-identities} do via odd-$n$ spin-flip symmetry.
+\item \emph{Exact second-moment bound:} For every pure state $\rho = \ketbra{\psi}{\psi} \in \states{(\C^d)^{\otimes n}}$, direct trace evaluation yields
+\[
+\Tr\!\bigl(T_1(\rho)^2\bigr) \;=\; d\sum_{i=1}^n \Tr(\rho_i^2) + \sum_{i \ne j} \Tr(\rho_{ij}^2) \;\le\; n^2 + n(d-1) \;=\; \Tr\!\bigl(T_1(\ketbra{0^n}{0^n})^2\bigr),
+\]
+with $\Tr(T_1(\rho)^2) = (d + 2)\bigl(\Tr(\rho_A^2) + \Tr(\rho_B^2) + \Tr(\rho_C^2)\bigr)$ at $n = 3$.
+\item \emph{Computational verification:} Monotone Ky Fan see-saw optimization based on~\eqref{eq:kyfan-duality} confirms both~\eqref{eq:exact-maj} and Conjecture~\ref{conj:Tm} to machine precision ($< 10^{-13}$) across all tested $(n, d) \in \{(2,2),(2,3),(2,4),(3,2),(3,3),(3,4),(4,2),(4,3),(5,2),(6,2)\}$ and extremal multipartite states (GHZ, W, Dicke, Higuchi--Sudbery $\mathrm{HS}(4,2)$, and $\mathrm{AME}(5,2)$). Whether Proposition~\ref{prop:5qubit-identities} can be combined with Weyl or Lidskii inequalities to settle $\cD_{q,2}^{\otimes 5}$ is open.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{AlhejjiKnill2024}
+M.~A. Alhejji and E.~Knill,
+\emph{Towards a resolution of the strong spin alignment conjecture},
+Commun. Math. Phys. \textbf{405} (2024), 119.
+
+\bibitem{FujiwaraAlgoet1999}
+A.~Fujiwara and P.~Algoet,
+\emph{One-to-one parametrization of quantum channels},
+Phys. Rev. A \textbf{59} (1999), no.~5, 3290--3294.
+
+\bibitem{FujiwaraHashizume2002}
+A.~Fujiwara and T.~Hashizum\'e,
+\emph{Additivity of the capacity of depolarizing channels},
+Phys. Lett. A \textbf{299} (2002), no.~5--6, 469--475.
+
+\bibitem{King2002}
+C.~King,
+\emph{Additivity for unital qubit channels},
+J. Math. Phys. \textbf{43} (2002), no.~10, 4641--4653.
+
+\bibitem{King2003}
+C.~King,
+\emph{The capacity of the quantum depolarizing channel},
+IEEE Trans. Inf. Theory \textbf{49} (2003), no.~1, 221--229.
+
+\bibitem{MariGiovannettiHolevo2014}
+A.~Mari, V.~Giovannetti, and A.~S. Holevo,
+\emph{Quantum state majorization at the output of bosonic Gaussian channels},
+Nat. Commun. \textbf{5} (2014), 3826.
+
+\bibitem{Ruskai2003}
+M.~B. Ruskai,
+\emph{Qubit entanglement breaking channels},
+Rev. Math. Phys. \textbf{15} (2003), no.~6, 643--662.
+
+\bibitem{SongChen2026}
+Z.~Song and L.~Chen,
+\emph{A counterexample to the strong spin alignment conjecture},
+J. Math. Phys. \textbf{67} (2026), 112202, \href{https://doi.org/10.1063/5.0347174}{doi:10.1063/5.0347174}, \texttt{arXiv:2603.25410}.
+
+\bibitem{SongWangTomamichelFang2026}
+Z.~Song, X.~Wang, M.~Tomamichel, and K.~Fang,
+\emph{Approximate majorization and high-order capacity of quantum depolarizing channels},
+preprint (2026), \texttt{arXiv:2609.37240} (v2).
+
+\end{thebibliography}
+
+\end{document}

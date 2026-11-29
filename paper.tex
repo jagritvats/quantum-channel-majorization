@@ -1,0 +1,307 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Anti}{\mathrm{Anti}}
+\newcommand{\PPT}{\mathrm{PPT}}
+\newcommand{\HS}{\mathrm{HS}}
+
+\title{\textbf{The Weight-Two Erasure Sector of the\\
+Four-Qubit Depolarizing Majorization Conjecture}}
+\author{Jagrit Vats\\
+\small Independent Researcher, Bengaluru, India\\
+\small \texttt{jagritvats6@gmail.com}\\
+\small \url{https://github.com/jagritvats/quantum-channel-majorization}}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For the $n$-qubit depolarizing channel, the output $\mathcal{D}_{q,2}^{\otimes n}(\rho)$ expands as a nonnegative combination (for $q \in [0,1]$) of the erasure operators $T_m(\rho) = \sum_{|S|=m} (\Tr_S \rho)\otimes I_S$, and the majorization conjecture of Song, Wang, Tomamichel, and Fang (\texttt{arXiv:2609.37240}) would follow at $n = 4$ from the five sectorwise statements $T_m(\rho) \prec T_m(|0000\rangle\langle 0000|)$, $m = 0,\dots,4$. The sectors $m = 0$ and $m = 4$ are trivial, and $m = 3$ follows from a short mixed-unitary argument. Our main result is the first nontrivial interior sector, $m = 2$: for every four-qubit state $\rho$,
+\[
+  T_2(\rho) \;\prec\; T_2(|0000\rangle\langle 0000|) = \diag(6, 3^4, 1^6, 0^5).
+\]
+The proof combines two operator inequalities for qubit marginals (the standard bound $T_1(\rho) \succeq \frac{n}{2}\rho$ and an upper bound $(n-1)\Tr(\rho)I - T_{n-1}(\rho) + \rho \succeq 0$, valid for all $n$), a four-qubit spin-flip identity, Weyl monotonicity, and a concavity argument over the Higuchi--Sudbery polytope of single-qubit marginal spectra that reduces to an exact check at finitely many rational vertices. The remaining sector $m = 1$ is \emph{open}; it is equivalent to the scalar bound $\Tr((T_1(\rho) - I_{16})_+) \le 3$, so the four-qubit conjecture is reduced to that inequality. A spin-flip identity transfers every statement from $q \in [0,1]$ (the range in which the conjecture is stated) to $q \in [-1/3, 0)$. As a side result we compute the decomposability threshold $t^* = 3/7$ of the Choi matrix of $\Phi = T_2 - T_1$. Whether $\Phi$ is a positive map is open, so reading this as an indecomposable positive map and a bound-entangled witness state is conditional on that conjecture. An appendix treats the Fock-state case of a Wigner-negativity conjecture of Gagatsos. Exact rational, integer and symbolic computations used in the proofs are checked by a Python script, and a list of arithmetic side conditions (Table~\ref{tab:lean}) is checked in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+Majorization relations for tensor-product quantum channels control minimum output entropies of every Schur-concave type~\cite{King2003,Hastings2009}. Song, Wang, Tomamichel, and Fang~\cite{SWTF2026} conjectured that for the $d$-dimensional depolarizing channel $\mathcal{D}_{q,d}(\sigma) = q\sigma + (1-q)\Tr(\sigma)\frac{I_d}{d}$ with $q \in [0, 1]$ (their parameter $p \in [0,1]$), every $n$-partite state $\rho$ is majorized at the output by a pure product state:
+\begin{equation}\label{eq:depol-conj}
+  \mathcal{D}_{q,d}^{\otimes n}(\rho) \;\prec\; \mathcal{D}_{q,d}^{\otimes n}(|0\rangle\langle 0|^{\otimes n}).
+\end{equation}
+The channel $\mathcal{D}_{q,d}$ is completely positive also for $q \in [-\frac{1}{d^2-1}, 0)$. The conjecture of~\cite{SWTF2026} is stated for $q \in [0,1]$; the negative range is an extension that we consider here only for $d = 2$, where it follows from the positive range by a spin flip (Corollary~\ref{cor:full-reduction}(1)).
+
+For $d = 2$, expanding $\mathcal{D}_{q,2}^{\otimes n}(\rho) = \sum_{m=0}^n q^{n-m}(\frac{1-q}{2})^m T_m(\rho)$ in terms of the weight-$m$ erasure operators
+\begin{equation}\label{eq:Tm-def}
+  T_m(X) := \sum_{S \subseteq \{1,\dots,n\},\, |S|=m} (\Tr_S X) \otimes I_S
+\end{equation}
+shows that sectorwise majorization $T_m(\rho) \prec T_m(|0^n\rangle\langle 0^n|)$ for all $m$ implies~\eqref{eq:depol-conj} for $q \in [0, 1]$, because all coefficients are then nonnegative and the operators $T_m(|0^n\rangle\langle 0^n|)$ are simultaneously diagonal with a common ordering (Corollary~\ref{cor:full-reduction}(2)).
+
+\paragraph{What is new.} At $n = 4$ there are five sectors. The sectors $m = 0$ ($T_0(\rho) = \rho$) and $m = 4$ ($T_4(\rho) = I_{16}$) are trivial, and $m = 3$ follows from a short mixed-unitary argument (Corollary~\ref{cor:full-reduction}(3)). The weight-$2$ sector is the first one in which six mutually non-commuting two-qubit marginals interact, and it is the main result of this paper (Theorem~\ref{thm:T2-maj}). The weight-$1$ sector remains open (Conjecture~\ref{conj:T1}); we show it is equivalent to a single scalar inequality, so the full four-qubit conjecture reduces to it. We do \emph{not} claim the four-qubit conjecture.
+
+\paragraph{Side results.} Section~\ref{sec:werner-bell} computes the decomposability threshold $t^* = 3/7$ of the Choi matrix of $\Phi = T_2 - T_1$ and an explicit PPT state attaining it; the interpretation in terms of indecomposable positive maps and bound entanglement is conditional on the open positivity Conjecture~\ref{conj:Phi-pos}. Appendix~\ref{app:fock} proves the Fock-state case of a Wigner-negativity conjecture of Gagatsos~\cite{Gagatsos2026}; this is a short, incremental complement to that work and is independent of the rest of the paper.
+
+\paragraph{Computer checks.} All exact finite computations used in the proofs (vertex enumeration, subset minima, the $256\times 256$ Choi matrix, polynomial identities, interval evaluations) are carried out by the script \texttt{certify\_main.py} using integers, rationals, SymPy and outward-rounded interval arithmetic. Separately, the Lean~4 file \texttt{GC2\_FourQubitMajorization.lean} checks the arithmetic side conditions listed in Table~\ref{tab:lean}; it does \emph{not} formalize the spectral-theoretic parts of the proofs.
+
+\section{Spin-Flip Identities and Marginal Operator Inequalities}
+
+Let $Y = \begin{psmallmatrix} 0 & -i \\ i & 0 \end{psmallmatrix}$ and define on $n = 4$ qubits the spin flip $\tilde{X} := Y^{\otimes 4} X^T Y^{\otimes 4}$ for $X \in M_{16}(\mathbb{C})$. Note $(Y^{\otimes 4})^T = Y^{\otimes 4}$, $(Y^{\otimes 4})^2 = I_{16}$, and $Y^{\otimes 4}$ has real entries in $\{-1, 0, +1\}$.
+
+\begin{lemma}[Four-qubit spin-flip identities]\label{lem:spinflip}
+For every $X \in M_{16}(\mathbb{C})$:
+\begin{align}
+  T_2(X) + X + \Tr(X)I_{16} &= T_1(X) + T_3(X) + \tilde{X}, \label{eq:id-recon}\\
+  T_2(X) - T_2(\tilde{X}) &= 3\bigl(T_3(X) - 2\Tr(X)I_{16}\bigr), \label{eq:id-antisym}\\
+  (T_2 - T_1)(X + \tilde{X}) &= 2\Tr(X)I_{16}. \label{eq:id-refl}
+\end{align}
+\end{lemma}
+\begin{proof}
+By linearity it suffices to check matrix units $E_{ab} = \bigotimes_{q=1}^4 E_{a_q b_q}$. On one qubit, $Y E_{00}^T Y = E_{11}$, $Y E_{11}^T Y = E_{00}$, $Y E_{01}^T Y = -E_{01}$, and $Y E_{10}^T Y = -E_{10}$; in all four cases $u + Y u^T Y = (\Tr u)I_2 =: e$ for $u = E_{a_q b_q}$. Expanding $\tilde{E}_{ab} = \bigotimes_{q=1}^4 (e_q - u_q)$ gives $\tilde{E}_{ab} = T_4(E_{ab}) - T_3(E_{ab}) + T_2(E_{ab}) - T_1(E_{ab}) + E_{ab}$, which is~\eqref{eq:id-recon}. Substituting $u_q \mapsto e_q - u_q$ in the elementary symmetric expressions defining $T_1$ and $T_2$ yields~\eqref{eq:id-antisym} and~\eqref{eq:id-refl}. (All three identities are also checked on all $256$ matrix units in \texttt{certify\_main.py} and for all $X \in M_{16}(\mathbb{Z}[i])$ in Lean; see Table~\ref{tab:lean}.)
+\end{proof}
+
+\begin{theorem}[Marginal operator inequalities, all $n$]\label{thm:sandwiches}
+For every integer $n \ge 1$ and every positive semidefinite $\rho \in M_{2^n}(\mathbb{C})$:
+\begin{align}
+  T_1(\rho) &\succeq \frac{n}{2}\,\rho, \label{eq:lower-sand}\\
+  \Delta_n(\rho) := (n - 1)\Tr(\rho)I_{2^n} - T_{n-1}(\rho) + \rho &\succeq 0. \label{eq:upper-sand}
+\end{align}
+\end{theorem}
+\begin{proof}
+By linearity and convexity it suffices to take $\rho = |\psi\rangle\langle\psi|$ with $\|\psi\| = 1$. The single-site bound $\rho_{\bar{i}} \otimes I_i \succeq \frac{1}{2}\rho$ behind~\eqref{eq:lower-sand} is the standard inequality $\rho_A \otimes I_B \succeq d_B^{-1}\rho_{AB}$ (equivalently $H_{\min}(B|A)_\rho \ge -\log_2 d_B$; see~\cite{Renner2005,Tomamichel2016}). Explicitly, writing $|\psi\rangle = |0\rangle_i|\psi_0\rangle + |1\rangle_i|\psi_1\rangle$ with $|\psi_0\rangle, |\psi_1\rangle$ vectors of arbitrary dimension, $\rho_{\bar{i}} = |\psi_0\rangle\langle\psi_0| + |\psi_1\rangle\langle\psi_1|$ and
+\[
+  2(\rho_{\bar{i}} \otimes I_i) - |\psi\rangle\langle\psi| = \bigl(|0\rangle_i|\psi_0\rangle - |1\rangle_i|\psi_1\rangle\bigr)(\text{h.c.}) + 2\,|1\rangle\langle 1|_i \otimes |\psi_0\rangle\langle\psi_0| + 2\,|0\rangle\langle 0|_i \otimes |\psi_1\rangle\langle\psi_1| \succeq 0.
+\]
+Summing over $i = 1,\dots,n$ yields~\eqref{eq:lower-sand}.
+
+For~\eqref{eq:upper-sand}, we induct on $n$. At $n = 1$, $T_0(\rho) = \rho$ and $\Delta_1(\rho) = 0$. At $n = 2$, in the Schmidt basis $|\psi\rangle = c_0|00\rangle + c_1|11\rangle$ ($c_0^2 + c_1^2 = 1$), $\Delta_2(|\psi\rangle\langle\psi|) = (c_1|00\rangle + c_0|11\rangle)(c_1\langle 00| + c_0\langle 11|) \succeq 0$. For $n - 1 \to n$, across the cut $\bar{n} : n$ write $|\psi\rangle = c_0|u_0\rangle|v_0\rangle + c_1|u_1\rangle|v_1\rangle$. On $\mathcal{H}_2 \otimes \mathbb{C}^2$ with $\mathcal{H}_2 = \operatorname{span}\{|u_0\rangle, |u_1\rangle\}$, the operator $\Delta_{\mathrm{cut}}(\rho) := I_{2^n} - \rho_{\bar{n}}\otimes I_n - I_{\bar{n}}\otimes\rho_n + \rho$ restricts to the $n=2$ case, while on $\mathcal{H}_2^\perp \otimes \mathbb{C}^2$ both $\rho_{\bar{n}}$ and $\rho$ vanish and $\Delta_{\mathrm{cut}}(\rho)$ restricts to $I_{\mathcal{H}_2^\perp}\otimes(I_2 - \rho_n) \succeq 0$; the two subspaces are invariant, so $\Delta_{\mathrm{cut}}(\rho) \succeq 0$. Since $T_{n-1}(\rho) = T_{n-2}(\rho_{\bar{n}})\otimes I_n + I_{\bar{n}}\otimes\rho_n$, one has the operator identity $\Delta_n(\rho) = \Delta_{n-1}(\rho_{\bar{n}})\otimes I_n + \Delta_{\mathrm{cut}}(\rho)$, and the induction hypothesis gives $\Delta_n(\rho) \succeq 0$.
+\end{proof}
+
+\section{Four-Qubit Weight-2 Majorization}
+
+\begin{theorem}[Four-qubit weight-2 majorization]\label{thm:T2-maj}
+For every four-qubit state $\rho \in \mathcal{D}((\mathbb{C}^2)^{\otimes 4})$,
+\[
+  T_2(\rho) \;\prec\; T_2(|0000\rangle\langle 0000|) = \diag(6, 3^4, 1^6, 0^5).
+\]
+\end{theorem}
+\begin{proof}
+By convexity of the Ky Fan $k$-norms $S_k(\cdot)$ and linearity of $T_2$, we may assume $\rho = |\psi\rangle\langle\psi|$ is pure. The target partial sums are $S_k^* = 3(k+1)$ for $1 \le k \le 5$, $S_k^* = k + 13$ for $6 \le k \le 11$, and $S_k^* = 24$ for $12 \le k \le 16$. Since $T_2(\rho) \succeq 0$ and $\Tr T_2(\rho) = 24$, the range $12 \le k \le 16$ is immediate.
+
+\textbf{Case 1 ($1 \le k \le 5$).} Partition the six 2-subsets of $\{1,2,3,4\}$ into the three matchings $\{12|34\}$, $\{13|24\}$, $\{14|23\}$, so $T_2(\rho) = \sum_{\nu=1}^3 K_\nu(\rho)$ with $K_\nu(\rho) = \rho_{A_\nu}\otimes I_{B_\nu} + I_{A_\nu}\otimes\rho_{B_\nu}$. Because $|\psi\rangle$ is pure, $\rho_{A_\nu}$ and $\rho_{B_\nu}$ have the same ordered spectrum $p_0 \ge p_1 \ge p_2 \ge p_3 \ge 0$ ($\sum_a p_a = 1$), and $K_\nu(\rho)$ has spectrum $\{p_a + p_b\}_{a,b=0}^3$. Write $p_a = \sum_{j=a}^3 d_j$ with $d_j \ge 0$, so $1 = d_0 + 2d_1 + 3d_2 + 4d_3$. In any $k$-element subset of $\{0,1,2,3\}^2$, the coefficient of $d_0$ in $\sum (p_a + p_b)$ is at most $2 + (k-1) = k + 1$ (only $(0,0)$ contributes twice), and the coefficient of $d_j$ ($j \ge 1$) is at most $2k \le (j+1)(k+1)$. Hence $S_k(K_\nu(\rho)) \le k + 1$, and Ky Fan subadditivity gives $S_k(T_2(\rho)) \le 3(k + 1)$.
+
+\textbf{Case 2 ($6 \le k \le 11$).} With $m = 16 - k \in \{5,\dots,10\}$, we must show that the sum $B_m(\cdot)$ of the $m$ smallest eigenvalues satisfies $B_m(T_2(\rho)) \ge m - 5$. By~\eqref{eq:id-recon} and~\eqref{eq:lower-sand} ($T_1(\rho) \succeq 2\rho \succeq \rho$ at $n = 4$),
+\[
+  T_2(\rho) = T_3(\rho) - I_{16} + \tilde{\rho} + (T_1(\rho) - \rho) \;\succeq\; A(\rho) := T_3(\rho) - I_{16} + \tilde{\rho}.
+\]
+Since $T_3(\tilde{\rho}) = 4I_{16} - T_3(\rho)$, applying~\eqref{eq:upper-sand} at $n = 4$ to the state $\tilde{\rho}$ gives $A(\rho) = 3I_{16} - T_3(\tilde{\rho}) + \tilde{\rho} = \Delta_4(\tilde{\rho}) \succeq 0$.
+
+Choose a local basis (a product of $SU(2)$ rotations, which commutes with the spin flip) in which $\rho_{\{i\}} = \diag(1 - q_i, q_i)$, and relabel qubits so that $0 \le q_1 \le q_2 \le q_3 \le q_4 \le \frac{1}{2}$. Then $D := T_3(\rho) - I_{16}$ is diagonal with entries $D_x(q) = -1 + \sum_{i : x_i = 1} q_i + \sum_{i : x_i = 0}(1 - q_i)$, $x \in \{0,1\}^4$, each affine in $q$. The polygon inequality of Higuchi, Sudbery, and Szulc~\cite{HiguchiSudbery2003} gives $q_1 + q_2 + q_3 \ge q_4$. (Directly: writing $|\psi\rangle = \sqrt{1-q_4}|\alpha\rangle|0\rangle_4 + \sqrt{q_4}|\beta\rangle|1\rangle_4$ with $\langle\alpha|\beta\rangle = 0$ gives $|\alpha_{000}|^2 + |\beta_{000}|^2 \le 1$, so $q_1 + q_2 + q_3 \ge (1-q_4)(1-|\alpha_{000}|^2) + q_4(1-|\beta_{000}|^2) \ge q_4$.) Thus $q$ ranges over the polytope $\mathcal{P}_{\HS} = \{0 \le q_1 \le q_2 \le q_3 \le q_4 \le \frac{1}{2},\ q_1 + q_2 + q_3 \ge q_4\}$. Since flipping a bit from $1$ to $0$ replaces $q_i$ by $1 - q_i \ge q_i$, every entry with $x \ne 1111$ satisfies $D_x(q) \ge q_1 + q_2 + q_3 - q_4 \ge 0$, while $D_{1111}(q) = q_1 + q_2 + q_3 + q_4 - 1$ may have either sign. Split $\mathcal{P}_{\HS}$ along $D_{1111} = 0$ into $\mathcal{P}_{\HS}^- = \mathcal{P}_{\HS} \cap \{D_{1111} \le 0\}$ ($6$ vertices) and $\mathcal{P}_{\HS}^+ = \mathcal{P}_{\HS} \cap \{D_{1111} \ge 0\}$ ($7$ vertices), all rational.
+
+For a real diagonal matrix $D$ let $\beta_m(D)$ denote the sum of its $m$ smallest diagonal entries; as a minimum of linear functions of the entries, $q \mapsto \beta_m(D(q))$ is concave. Since $A(\rho) = D + \tilde{\rho} \succeq D$, Weyl monotonicity gives $\alpha_j(A(\rho)) \ge \alpha_j(D)$ for the increasingly ordered eigenvalues, for every $j$.
+
+\emph{On $\mathcal{P}_{\HS}^-$.} Here $D_{1111} \le 0 \le D_x$ for $x \ne 1111$, so $D_{1111}$ is the smallest entry and $\alpha_j(D)$ for $j \ge 2$ runs through the increasingly ordered entries $D_x$, $x \ne 1111$. Using $\alpha_1(A(\rho)) \ge 0$ (from $A(\rho) \succeq 0$) for the first eigenvalue and Weyl for the others,
+\[
+  B_m(T_2(\rho)) \;\ge\; B_m(A(\rho)) \;\ge\; 0 + \beta_{m-1}\bigl((D_x(q))_{x \ne 1111}\bigr) =: g_m^-(q).
+\]
+\emph{On $\mathcal{P}_{\HS}^+$.} Here Weyl monotonicity alone gives
+\[
+  B_m(T_2(\rho)) \;\ge\; B_m(A(\rho)) \;\ge\; \beta_m\bigl(D(q)\bigr) =: g_m^+(q),
+\]
+the sum of the $m$ smallest of all $16$ entries.
+
+Both $g_m^-$ and $g_m^+$ are concave in $q$, so on each sub-polytope their minimum is attained at a vertex. Exact rational evaluation (\texttt{certify\_main.py}, Part~2) gives $g_m^\pm(v) \ge m - 5$ at every vertex $v$ of $\mathcal{P}_{\HS}^\pm$ for $5 \le m \le 11$, with equality attained; the check of $g_m^-$ enumerates all $30{,}251$ subsets of size $m - 1$ of the $15$ entries $x \ne 1111$. (At each of the $7$ vertices of $\mathcal{P}_{\HS}^+$ one also has $g_m^+(v) = D_{1111}(v) + \beta_{m-1}((D_x(v))_{x \ne 1111})$, i.e.\ $D_{1111}(v)$ is among the $m$ smallest entries; this is checked exactly, but the proof uses only $g_m^+$.) Hence $B_m(T_2(\rho)) \ge m - 5$ for $5 \le m \le 10$.
+\end{proof}
+
+\begin{corollary}[The other four sectors and negative $q$]\label{cor:full-reduction}
+For every four-qubit state $\rho \in \mathcal{D}((\mathbb{C}^2)^{\otimes 4})$:
+\begin{enumerate}
+  \item \textbf{Spin flip for negative $q$:} $\mathcal{D}_{-q,2}^{\otimes 4}(\rho) = \mathcal{D}_{q,2}^{\otimes 4}(\tilde{\rho})$ with $\tilde{\rho} = Y^{\otimes 4}\rho^T Y^{\otimes 4}$ a state, and $\mathcal{D}_{-q,2}^{\otimes 4}(|0^4\rangle\langle 0^4|)$ is unitarily equivalent to $\mathcal{D}_{q,2}^{\otimes 4}(|0^4\rangle\langle 0^4|)$.
+  \item \textbf{Common ordering:} each $T_m(|0^4\rangle\langle 0^4|)$ ($0 \le m \le 4$) is diagonal in the computational basis with entry $\binom{4 - |x|}{4 - m}$ at $|x\rangle$, non-increasing in the Hamming weight $|x|$.
+  \item \textbf{Trivial and weight-3 sectors:} $T_0(\rho) = \rho \prec |0^4\rangle\langle 0^4|$, $T_4(\rho) = I_{16}$, and $T_3(\rho) \prec T_3(|0^4\rangle\langle 0^4|) = \diag(4, 3^4, 2^6, 1^4, 0)$.
+  \item \textbf{Reduction to a scalar inequality:} $\Tr((T_1(\rho) - I_{16})_+) \le 3$ holds if and only if $T_1(\rho) \prec T_1(|0^4\rangle\langle 0^4|) = \diag(4, 1^4, 0^{11})$. Consequently, if $\sup_\rho \Tr((T_1(\rho) - I_{16})_+) \le 3$ (Conjecture~\ref{conj:T1}), then together with Theorem~\ref{thm:T2-maj}, \eqref{eq:depol-conj} holds for $\mathcal{D}_{q,2}^{\otimes 4}$ for all $q \in [0,1]$, and by~(1) also for $q \in [-1/3, 0)$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(1) On one qubit, $Y X^T Y = \Tr(X)I_2 - X$, so $\mathcal{D}_{q,2}(Y X^T Y) = -q X + \frac{1+q}{2}\Tr(X)I_2 = \mathcal{D}_{-q,2}(X)$. Taking the four-fold tensor product gives the first claim; $Y^{\otimes 4}$ is unitary and transposition preserves the state space, and $\mathcal{D}_{-q,2}^{\otimes 4}(|0^4\rangle\langle 0^4|) = \mathcal{D}_{q,2}^{\otimes 4}(|1^4\rangle\langle 1^4|) = X^{\otimes 4}\mathcal{D}_{q,2}^{\otimes 4}(|0^4\rangle\langle 0^4|)X^{\otimes 4}$.
+
+(2) For $|S| = m$, $(\Tr_S |0^4\rangle\langle 0^4|)\otimes I_S$ is diagonal with entry $1$ at $|x\rangle$ iff $\operatorname{supp}(x) \subseteq S$; summing over $S$ gives $\binom{4-|x|}{m-|x|} = \binom{4-|x|}{4-m}$. Hence $S_k(\sum_m c_m T_m(|0^4\rangle\langle 0^4|)) = \sum_m c_m S_k(T_m(|0^4\rangle\langle 0^4|))$ for $c_m \ge 0$.
+
+(3) The first two statements are immediate. For $T_3$, diagonalize each single-qubit marginal by a local unitary $U$: $\rho_{\{i\}} = (1-q_i)|0\rangle\langle 0| + q_i|1\rangle\langle 1|$. The unital mixed-unitary channel $\mathcal{E} = \bigotimes_i \mathcal{E}_i$, $\mathcal{E}_i(\tau) = (1-q_i)\tau + q_i X\tau X$, maps $T_3(|0^4\rangle\langle 0^4|) = \sum_i |0\rangle\langle 0|_i \otimes I_{\bar{i}}$ to $U T_3(\rho) U^\dagger = \sum_i \rho_{\{i\}} \otimes I_{\bar{i}}$. A mixed-unitary image is majorized by its input, so $T_3(\rho) \prec T_3(|0^4\rangle\langle 0^4|)$.
+
+(4) Let $\lambda_1 \ge \dots \ge \lambda_{16} \ge 0$ be the eigenvalues of $T_1(\rho)$, $\sum_j \lambda_j = 8$. The target partial sums are $S_k^* = k + 3$ ($1 \le k \le 5$) and $S_k^* = 8$ ($k \ge 5$). If $\sum_j (\lambda_j - 1)_+ \le 3$, then $S_k(T_1(\rho)) = k + \sum_{j \le k}(\lambda_j - 1) \le k + 3$ for $k \le 5$, and $S_k \le 8$ always. Conversely, with $r = \#\{j : \lambda_j > 1\}$, $\Tr((T_1(\rho) - I)_+) = S_r(T_1(\rho)) - r \le \max_r(S_r^* - r) = 3$. Combining all five sectors with~(2) and Ky Fan subadditivity gives~\eqref{eq:depol-conj} for $q \in [0,1]$, and~(1) transfers it to $q \in [-1/3, 0)$.
+\end{proof}
+
+\begin{conjecture}[Weight-1 sector, open]\label{conj:T1}
+For every four-qubit state $\rho$, $\Tr((T_1(\rho) - I_{16})_+) \le 3$; equivalently $T_1(\rho) \prec \diag(4, 1^4, 0^{11})$.
+\end{conjecture}
+
+Numerical optimization over pure four-qubit states (see the companion notebook \texttt{colab\_4qubit\_and\_wigner\_gpu.ipynb}) found no violation of Conjecture~\ref{conj:T1}; we have no proof.
+
+\section{A Decomposability Threshold for \texorpdfstring{$\Phi = T_2 - T_1$}{Phi = T2 - T1} (Conditional Interpretation)}\label{sec:werner-bell}
+
+Let $|\Phi^+\rangle, |\Phi^-\rangle, |\Psi^+\rangle, |\Psi^-\rangle$ be the Bell basis of $\mathbb{C}^2 \otimes \mathbb{C}^2$. On $(\mathbb{C}^2 \otimes \mathbb{C}^2)^{\otimes 4}$ let $\Pi_{w=k}$ be the projector onto four-fold Bell states with exactly $k$ factors different from $|\Phi^+\rangle$, and $\Sigma_r$ the projector onto four-fold Bell states with exactly $r$ singlet factors $|\Psi^-\rangle$.
+
+The map $\Phi(X) = T_2(X) - T_1(X)$ on $M_{16}(\mathbb{C})$ is Hermiticity preserving but not completely positive (its Choi matrix has eigenvalue $-8$, see~\eqref{eq:choi-bell}). Whether it is \emph{positive} is open:
+
+\begin{conjecture}[Positivity of $\Phi$, open]\label{conj:Phi-pos}
+$T_2(\rho) - T_1(\rho) \succeq 0$ for every four-qubit state $\rho$.
+\end{conjecture}
+
+Numerical optimization over pure states (same notebook) found no violation, but we have no proof. Terms such as ``indecomposable positive map'' and ``bound-entangled witness state'' are meaningful for $\Phi$ only if Conjecture~\ref{conj:Phi-pos} holds, so we state the unconditional content in terms of the Choi matrix and separate the conditional reading.
+
+\begin{theorem}[Decomposability threshold of $J_\Phi$]\label{thm:werner-bell}
+The Choi matrix $J_\Phi := \sum_{a,b=0}^{15} |a\rangle\langle b| \otimes \Phi(|a\rangle\langle b|) \in M_{256}(\mathbb{C})$ equals
+\begin{equation}\label{eq:choi-bell}
+  J_\Phi = -8\,\Pi_{w=0} + 4\,\Pi_{w=1} + 4\,\Pi_{w=2},
+\end{equation}
+and
+\[
+  t^* := \min\bigl\{ t \in \mathbb{R} : J_\Phi + t I_{256} = P + Q^{T_B},\; P \succeq 0,\; Q \succeq 0 \bigr\} = \frac{3}{7}.
+\]
+Specifically:
+\begin{enumerate}
+  \item \textbf{Primal ($t^* \le 3/7$):} with $Q = \frac{8}{7}\Sigma_1 + \frac{16}{7}\Sigma_4 \succeq 0$ and $P = \frac{24}{7}\Pi_{w=2} + \frac{32}{7}\Pi_{w=1} \succeq 0$, one has $J_\Phi + \frac{3}{7}I_{256} = P + Q^{T_B}$.
+  \item \textbf{Dual ($t^* \ge 3/7$):} the state
+  \[
+    \sigma_{\PPT} := \frac{25}{56}\,\frac{\Pi_{w=4}}{81} + \frac{1}{2}\,\frac{\Pi_{w=3}}{108} + \frac{3}{56}\,\Pi_{w=0}
+  \]
+  satisfies $\sigma_{\PPT} \succeq 0$, $\Tr(\sigma_{\PPT}) = 1$,
+  \[
+    \sigma_{\PPT}^{T_B} = \frac{11}{28}\,\frac{\Sigma_0}{81} + \frac{15}{28}\,\frac{\Sigma_2}{54} + \frac{1}{14}\,\frac{\Sigma_3}{12} \;\succeq\; 0,
+  \]
+  and $\Tr(J_\Phi \sigma_{\PPT}) = -8 \cdot \frac{3}{56} = -\frac{3}{7}$.
+\end{enumerate}
+In particular $\Phi$ is not of the form (completely positive) $+$ (completely copositive).
+\end{theorem}
+\begin{proof}
+For $|S| = s$, the map $X \mapsto (\Tr_S X)\otimes I_S$ has Choi operator $(2P_+)^{\otimes (4-s)} \otimes I_4^{\otimes s}$ (pair factors ordered by qubit), where $P_+ = |\Phi^+\rangle\langle\Phi^+|$. Writing $I_4 = P_+ + (I_4 - P_+)$ and counting, a Bell state with $w$ factors different from $|\Phi^+\rangle$ receives $4\cdot\#\{|S| = 2 : S \supseteq \text{those } w \text{ positions}\} - 8\cdot\#\{|S| = 1 : S \supseteq \text{those positions}\}$, which is $6\cdot 4 - 4\cdot 8 = -8$ at $w=0$, $3\cdot 4 - 8 = 4$ at $w=1$, $4$ at $w=2$, and $0$ at $w \ge 3$; this is~\eqref{eq:choi-bell}. On one pair, $(|\Psi^-\rangle\langle\Psi^-|)^{T_B} = -\frac{1}{2}P_+ + \frac{1}{2}(I_4 - P_+)$ and the partial transpose of every Bell projector is Bell diagonal; tensorizing gives $Q^{T_B}$ and $\sigma_{\PPT}^{T_B}$ in the Bell-diagonal basis, and the primal identity and the dual formulas follow by evaluating on all $256$ Bell states. For any feasible $(t, P, Q)$, $t + \Tr(J_\Phi \sigma_{\PPT}) = \Tr(P\sigma_{\PPT}) + \Tr(Q\sigma_{\PPT}^{T_B}) \ge 0$, so $t \ge \frac{3}{7}$. (The $256\times 256$ Choi matrix is built from the definitions of $T_1, T_2$ and checked against~\eqref{eq:choi-bell} over $\mathbb{Z}$, and the single-pair partial-transpose table is derived from the Bell vectors, in \texttt{certify\_main.py}, Part~3. The Lean file checks only the Bell-diagonal arithmetic, with these two tables supplied as data; see Table~\ref{tab:lean}.)
+\end{proof}
+
+\begin{remark}[What is and is not established]\label{rem:conditional}
+Unconditionally, Theorem~\ref{thm:werner-bell} yields the following dichotomy: \emph{either $\Phi$ is not a positive map, or $\sigma_{\PPT}$ is entangled.} Indeed, for a product state $x \otimes y$ one has $\Tr(J_\Phi (x \otimes y)) = \Tr(\Phi(x^T)\, y)$, which is $\ge 0$ for all states when $\Phi$ is positive, so a separable $\sigma$ would give $\Tr(J_\Phi\sigma) \ge 0$. If Conjecture~\ref{conj:Phi-pos} holds, then $\Phi$ is an indecomposable positive map with decomposability threshold $3/7$, and $\sigma_{\PPT}$ is a PPT entangled (bound-entangled) state detected by $\Phi$. Without Conjecture~\ref{conj:Phi-pos}, neither statement is claimed.
+\end{remark}
+
+\section{Formal and Computational Checks}\label{sec:checks}
+
+Table~\ref{tab:lean} lists exactly what the Lean~4 file checks. The file uses only the Lean core library (no Mathlib), contains no \texttt{sorry} and no \texttt{native\_decide}, and \texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Lean checks the arithmetic side conditions listed in Table~\ref{tab:lean}; all spectral and analytic steps (Weyl and Ky Fan inequalities, Schmidt decompositions, the polygon inequality, concavity, Theorem~\ref{thm:sandwiches}, Case~2 of Theorem~\ref{thm:T2-maj}) are proved on paper, and the finite exact computations they rely on are performed by \texttt{certify\_main.py}.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Arithmetic side conditions checked in \texttt{GC2\_FourQubitMajorization.lean} (Lean~4.36.0, core only).}
+\label{tab:lean}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}@{}}
+\toprule
+Lean theorem & What is checked & Not checked in Lean \\
+\midrule
+\texttt{four\_\allowbreak{}qubit\_\allowbreak{}reconstruction\_\allowbreak{}universal}, \texttt{four\_\allowbreak{}qubit\_\allowbreak{}T2\_\allowbreak{}antisymmetry\_\allowbreak{}universal}, \texttt{four\_\allowbreak{}qubit\_\allowbreak{}Phi\_\allowbreak{}reflection\_\allowbreak{}universal}
+& Identities \eqref{eq:id-recon}--\eqref{eq:id-refl} for every $X \in M_{16}(\mathbb{Z}[i])$, with $T_1, T_2, T_3$ and $Y^{\otimes 4}$ defined from scratch
+& Extension to $M_{16}(\mathbb{C})$ (immediate by linearity) \\
+\addlinespace
+\texttt{bipartite\_\allowbreak{}matching\_\allowbreak{}ky\_\allowbreak{}fan\_\allowbreak{}bound}
+& The integer counting inequality of Case~1 of Theorem~\ref{thm:T2-maj}
+& Spectral facts of Case~1; all of Case~2 \\
+\addlinespace
+\texttt{werner\_\allowbreak{}bell\_\allowbreak{}primal\_\allowbreak{}3\_\allowbreak{}div\_\allowbreak{}7}, \texttt{werner\_\allowbreak{}bell\_\allowbreak{}dual\_\allowbreak{}ppt\_\allowbreak{}witness\_\allowbreak{}3\_\allowbreak{}div\_\allowbreak{}7}
+& Bell-diagonal arithmetic of Theorem~\ref{thm:werner-bell} on all $256$ Bell labels
+& The Choi eigenvalues (\texttt{jBell4}) and the single-pair partial-transpose table (\texttt{h1Bell}) are hard-coded inputs; their derivation from $T_1, T_2$ is in Python only \\
+\addlinespace
+\texttt{wallis\_\allowbreak{}fock\_\allowbreak{}monotonicity\_\allowbreak{}identity}
+& The one-line polynomial identity used in Appendix~\ref{app:fock}
+& Everything else in Appendix~\ref{app:fock} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\appendix
+
+\section{Fock States and Gagatsos's Wigner-Negativity Conjecture}\label{app:fock}
+
+This appendix is independent of the rest of the paper and is incremental relative to~\cite{Gagatsos2026}, which formulates the conjecture below and discusses Fock states (including the closed form $\|W_{|1\rangle}\|_{L^1} = 4/\sqrt{e} - 1$). We record a complete argument for all Fock states.
+
+Gagatsos~\cite{Gagatsos2026} conjectured a phase-space refinement of the Lieb--Solovej Wehrl-entropy theorem~\cite{Lieb1978,LiebSolovej2014}: for every pure single-mode state $\psi$,
+\begin{equation}\label{eq:gagatsos-conj}
+  \|W_\psi\|_{L^1} \;\le\; \mathcal{A}_{1/2}(\psi) := \left(\int_{\mathbb{C}} \sqrt{Q_\psi(\alpha)}\,\frac{\mathrm{d}^2\alpha}{2\pi}\right)^{\!2}, \qquad Q_\psi(\alpha) := |\langle\alpha|\psi\rangle|^2,
+\end{equation}
+with $\mathrm{d}^2\alpha = \mathrm{d}(\operatorname{Re}\alpha)\,\mathrm{d}(\operatorname{Im}\alpha)$ and equality for coherent states.
+
+\paragraph{Normalization.} The same quantity is often written as $\frac{1}{8\pi}\bigl(\int \sqrt{Q}\,\mathrm{d}x\,\mathrm{d}p\bigr)^2$, where $Q$ is the Husimi function normalized as a probability density in quadrature coordinates, $\alpha = (x + ip)/\sqrt{2}$, $\int Q\,\mathrm{d}x\,\mathrm{d}p = 1$. The two forms agree: $\mathrm{d}x\,\mathrm{d}p = 2\,\mathrm{d}^2\alpha$ and $Q(x,p) = |\langle\alpha|\psi\rangle|^2/(2\pi)$, so $\frac{1}{8\pi}(\int\sqrt{Q}\,\mathrm{d}x\,\mathrm{d}p)^2 = \frac{1}{8\pi}\cdot\frac{4}{2\pi}(\int|\langle\alpha|\psi\rangle|\,\mathrm{d}^2\alpha)^2 = (\int\sqrt{Q_\psi}\,\frac{\mathrm{d}^2\alpha}{2\pi})^2$. Both give $1$ on the vacuum and $2^n\Gamma(n/2+1)^2/n!$ on $|n\rangle$ (checked symbolically for $0 \le n \le 4$ in \texttt{certify\_main.py}, Part~4). The $L^1$ norm of the Wigner function does not depend on the choice of coordinates.
+
+\begin{theorem}[Fock states]\label{thm:gagatsos}
+For every $n \ge 1$, $\|W_{|n\rangle}\|_{L^1} < \mathcal{A}_{1/2}(|n\rangle) = \frac{2^n \Gamma(n/2+1)^2}{n!}$; equality holds at $n = 0$.
+\end{theorem}
+\begin{proof}
+By radial symmetry, $\|W_{|n\rangle}\|_{L^1} = \frac{1}{2}\int_0^\infty e^{-u/2}|L_n(u)|\,\mathrm{d}u$, and $\mathcal{A}_{1/2}(|n\rangle) = \frac{2^n \Gamma(n/2+1)^2}{n!}$ by direct integration. Let $b_n := \mathcal{A}_{1/2}(|n\rangle)^2 / (n + \frac{1}{2})$. Then $\frac{b_{n+2}}{b_n} = \frac{(n+2)^2(2n+1)}{(n+1)^2(2n+5)} < 1$ because $(n+1)^2(2n+5) - (n+2)^2(2n+1) = 1$, so $(b_n)$ decreases along each parity class to its Wallis limit $\frac{\pi}{2}$, whence $\mathcal{A}_{1/2}(|n\rangle)^2 > \frac{\pi}{2}(n + \frac{1}{2}) > \frac{157}{100}(n + \frac{1}{2})$. Applying the three-term recurrence $(u - (2n+1))\phi_{n+k} = -(n+k+1)\phi_{n+k+1} + 2k\phi_{n+k} - (n+k)\phi_{n+k-1}$ ($\phi_m = e^{-u/2}L_m$, orthonormal in $L^2(0,\infty)$) four times gives, for $n \ge 4$,
+\[
+  M_8(n) := \int_0^\infty (u - (2n+1))^8 e^{-u} L_n(u)^2\,\mathrm{d}u = 70n^8 + 280n^7 + 2940n^6 + 7840n^5 + 36890n^4 + 61040n^3 + 83692n^2 + 54432n + 14833.
+\]
+Splitting $[0,\infty) = [0, \frac{9}{2}n] \cup (\frac{9}{2}n, \infty)$ and applying Cauchy--Schwarz on each piece (against $1$, respectively $(u - (2n+1))^{-8}$),
+\[
+  \|W_{|n\rangle}\|_{L^1} \le \frac{1}{2}\sqrt{\frac{9}{2}n} + \frac{1}{2}\sqrt{\frac{M_8(n)}{7(\frac{5}{2}n - 1)^7}}.
+\]
+Comparing with $\sqrt{\frac{157}{100}(n + \frac{1}{2})}$ and clearing radicals produces integer polynomials $P_1(n)$, $P_2(n)$ of degrees $8$ and $16$ whose coefficients after the substitution $n = 6 + m$ are all strictly positive; this proves the claim for $n \ge 6$. For $1 \le n \le 10$, the exact antiderivative $F_n(u) = -2e^{-u/2}\sum_{j=0}^n 2^j L_n^{(j)}(u)$ evaluated at rational isolating intervals (width $\le 10^{-60}$) of the roots of $L_n$, in $80$-digit outward-rounded interval arithmetic, certifies strict inequality.
+\end{proof}
+
+\begin{thebibliography}{12}
+\bibitem{SWTF2026}
+Z.~Song, X.~Wang, M.~Tomamichel, and K.~Fang,
+\emph{Approximate majorization and high-order capacity of quantum depolarizing channels},
+arXiv:2609.37240 (2026).
+
+\bibitem{Gagatsos2026}
+C.~N.~Gagatsos,
+\emph{Wigner negativity costs phase-space area: A conjectured refinement of the Lieb--Solovej inequality at R\'enyi order one half},
+arXiv:2611.30969 (2026).
+
+\bibitem{King2003}
+C.~King,
+\emph{The capacity of the quantum depolarizing channel},
+IEEE Trans.\ Inf.\ Theory \textbf{49}, 221--229 (2003).
+
+\bibitem{Hastings2009}
+M.~B.~Hastings,
+\emph{Superadditivity of communication capacity using entangled inputs},
+Nature Physics \textbf{5}, 255--257 (2009).
+
+\bibitem{Renner2005}
+R.~Renner,
+\emph{Security of Quantum Key Distribution},
+Ph.D.\ thesis, ETH Z\"urich (2005), arXiv:quant-ph/0512258.
+
+\bibitem{Tomamichel2016}
+M.~Tomamichel,
+\emph{Quantum Information Processing with Finite Resources},
+SpringerBriefs in Mathematical Physics, Vol.~5, Springer (2016).
+
+\bibitem{HiguchiSudbery2003}
+A.~Higuchi, A.~Sudbery, and J.~Szulc,
+\emph{One-qubit reduced states of a pure many-qubit state: polygon inequalities},
+Phys.\ Rev.\ Lett.\ \textbf{90}, 107902 (2003).
+
+\bibitem{Lieb1978}
+E.~H.~Lieb,
+\emph{Proof of an entropy conjecture of Wehrl},
+Commun.\ Math.\ Phys.\ \textbf{62}, 35--41 (1978).
+
+\bibitem{LiebSolovej2014}
+E.~H.~Lieb and J.~P.~Solovej,
+\emph{Proof of an entropy conjecture for Bloch coherent spin states and its generalizations},
+Acta Math.\ \textbf{212}, 379--398 (2014).
+\end{thebibliography}
+
+\end{document}
