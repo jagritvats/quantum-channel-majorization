@@ -26,25 +26,25 @@ Four-Qubit Depolarizing Majorization Conjecture}}
 \small Independent Researcher, Bengaluru, India\\
 \small \texttt{jagritvats6@gmail.com}\\
 \small \url{https://github.com/jagritvats/quantum-channel-majorization}}
-\date{November 29, 2026}
+\date{\today}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-For the $n$-qubit depolarizing channel, the output $\mathcal{D}_{q,2}^{\otimes n}(\rho)$ expands as a nonnegative combination (for $q \in [0,1]$) of the erasure operators $T_m(\rho) = \sum_{|S|=m} (\Tr_S \rho)\otimes I_S$, and the majorization conjecture of Song, Wang, Tomamichel, and Fang (\texttt{arXiv:2609.37240}) would follow at $n = 4$ from the five sectorwise statements $T_m(\rho) \prec T_m(|0000\rangle\langle 0000|)$, $m = 0,\dots,4$. The sectors $m = 0$ and $m = 4$ are trivial, and $m = 3$ follows from a short mixed-unitary argument. Our main result is the first nontrivial interior sector, $m = 2$: for every four-qubit state $\rho$,
+For the $n$-qubit depolarizing channel, the output $\mathcal{D}_{q,2}^{\otimes n}(\rho)$ expands as a nonnegative combination (for $q \in [0,1]$) of the erasure operators $T_m(\rho) = \sum_{|S|=m} (\Tr_S \rho)\otimes I_S$, and the majorization conjecture of Song, Wang, Tomamichel, and Fang (\texttt{arXiv:2609.37240}) would follow at $n = 4$ from the five sectorwise statements $T_m(\rho) \prec T_m(|0000\rangle\langle 0000|)$, $m = 0,\dots,4$. The sectors $m = 0$ and $m = 4$ are trivial, and $m = 3$ follows from a short mixed-unitary argument. Our main result settles the sector $m = 2$: for every four-qubit state $\rho$,
 \[
   T_2(\rho) \;\prec\; T_2(|0000\rangle\langle 0000|) = \diag(6, 3^4, 1^6, 0^5).
 \]
-The proof combines two operator inequalities for qubit marginals (the standard bound $T_1(\rho) \succeq \frac{n}{2}\rho$ and an upper bound $(n-1)\Tr(\rho)I - T_{n-1}(\rho) + \rho \succeq 0$, valid for all $n$), a four-qubit spin-flip identity, Weyl monotonicity, and a concavity argument over the Higuchi--Sudbery polytope of single-qubit marginal spectra that reduces to an exact check at finitely many rational vertices. The remaining sector $m = 1$ is \emph{open}; it is equivalent to the scalar bound $\Tr((T_1(\rho) - I_{16})_+) \le 3$, so the four-qubit conjecture is reduced to that inequality. A spin-flip identity transfers every statement from $q \in [0,1]$ (the range in which the conjecture is stated) to $q \in [-1/3, 0)$. As a side result we compute the decomposability threshold $t^* = 3/7$ of the Choi matrix of $\Phi = T_2 - T_1$. Whether $\Phi$ is a positive map is open, so reading this as an indecomposable positive map and a bound-entangled witness state is conditional on that conjecture. An appendix treats the Fock-state case of a Wigner-negativity conjecture of Gagatsos. Exact rational, integer and symbolic computations used in the proofs are checked by a Python script, and a list of arithmetic side conditions (Table~\ref{tab:lean}) is checked in Lean~4.
+The proof combines two operator inequalities for qubit marginals (the standard bound $T_1(\rho) \succeq \frac{n}{2}\rho$ and an upper bound $(n-1)\Tr(\rho)I - T_{n-1}(\rho) + \rho \succeq 0$, valid for all $n$), a four-qubit spin-flip identity, Weyl monotonicity, and a concavity argument over the Higuchi--Sudbery polytope of single-qubit marginal spectra that reduces to an exact check at finitely many rational vertices. The remaining sector $m = 1$ is \emph{open}; it is equivalent to the scalar bound $\Tr((T_1(\rho) - I_{16})_+) \le 3$, so the four-qubit conjecture is reduced to that inequality. A spin-flip identity transfers every statement from $q \in [0,1]$ to $q \in [-1/3, 0)$, so the reduction covers the whole range $q \in [-1/3, 1]$ in which the conjecture is stated. As a side result we compute the decomposability threshold $t^* = 3/7$ of the Choi matrix of $\Phi = T_2 - T_1$. Whether $\Phi$ is a positive map is open, so reading this as an indecomposable positive map and a bound-entangled witness state is conditional on that conjecture. A supplementary appendix, independent of the main results, treats the Fock-state case of a Wigner-negativity conjecture of Gagatsos. Exact rational, integer and symbolic computations used in the proofs are checked by a Python script, and a list of arithmetic side conditions (Table~\ref{tab:lean}) is checked in Lean~4.
 \end{abstract}
 
 \section{Introduction}
-Majorization relations for tensor-product quantum channels control minimum output entropies of every Schur-concave type~\cite{King2003,Hastings2009}. Song, Wang, Tomamichel, and Fang~\cite{SWTF2026} conjectured that for the $d$-dimensional depolarizing channel $\mathcal{D}_{q,d}(\sigma) = q\sigma + (1-q)\Tr(\sigma)\frac{I_d}{d}$ with $q \in [0, 1]$ (their parameter $p \in [0,1]$), every $n$-partite state $\rho$ is majorized at the output by a pure product state:
+Majorization relations for tensor-product quantum channels control minimum output entropies of every Schur-concave type~\cite{King2003,Hastings2009}. Song, Wang, Tomamichel, and Fang~\cite{SWTF2026} conjectured that for the $d$-dimensional depolarizing channel $\mathcal{D}_{q,d}(\sigma) = q\sigma + (1-q)\Tr(\sigma)\frac{I_d}{d}$ (here $q = 1 - p$, where $p$ is the parameter of~\cite{SWTF2026}), every $n$-partite state $\rho$ is majorized at the output by a pure product state:
 \begin{equation}\label{eq:depol-conj}
   \mathcal{D}_{q,d}^{\otimes n}(\rho) \;\prec\; \mathcal{D}_{q,d}^{\otimes n}(|0\rangle\langle 0|^{\otimes n}).
 \end{equation}
-The channel $\mathcal{D}_{q,d}$ is completely positive also for $q \in [-\frac{1}{d^2-1}, 0)$. The conjecture of~\cite{SWTF2026} is stated for $q \in [0,1]$; the negative range is an extension that we consider here only for $d = 2$, where it follows from the positive range by a spin flip (Corollary~\ref{cor:full-reduction}(1)).
+The channel $\mathcal{D}_{q,d}$ is completely positive for $q \in [-\frac{1}{d^2-1}, 1]$, and~\cite{SWTF2026} define it and state~\eqref{eq:depol-conj} on this whole range (their $0 \le p \le d^2/(d^2-1)$). For $d = 2$, which is the only case treated here, the subrange $q < 0$ follows from $q > 0$ by a spin flip (Corollary~\ref{cor:full-reduction}(1)), so we work mainly with $q \in [0,1]$.
 
 For $d = 2$, expanding $\mathcal{D}_{q,2}^{\otimes n}(\rho) = \sum_{m=0}^n q^{n-m}(\frac{1-q}{2})^m T_m(\rho)$ in terms of the weight-$m$ erasure operators
 \begin{equation}\label{eq:Tm-def}
@@ -54,7 +54,9 @@ shows that sectorwise majorization $T_m(\rho) \prec T_m(|0^n\rangle\langle 0^n|)
 
 \paragraph{What is new.} At $n = 4$ there are five sectors. The sectors $m = 0$ ($T_0(\rho) = \rho$) and $m = 4$ ($T_4(\rho) = I_{16}$) are trivial, and $m = 3$ follows from a short mixed-unitary argument (Corollary~\ref{cor:full-reduction}(3)). The weight-$2$ sector is the first one in which six mutually non-commuting two-qubit marginals interact, and it is the main result of this paper (Theorem~\ref{thm:T2-maj}). The weight-$1$ sector remains open (Conjecture~\ref{conj:T1}); we show it is equivalent to a single scalar inequality, so the full four-qubit conjecture reduces to it. We do \emph{not} claim the four-qubit conjecture.
 
-\paragraph{Side results.} Section~\ref{sec:werner-bell} computes the decomposability threshold $t^* = 3/7$ of the Choi matrix of $\Phi = T_2 - T_1$ and an explicit PPT state attaining it; the interpretation in terms of indecomposable positive maps and bound entanglement is conditional on the open positivity Conjecture~\ref{conj:Phi-pos}. Appendix~\ref{app:fock} proves the Fock-state case of a Wigner-negativity conjecture of Gagatsos~\cite{Gagatsos2026}; this is a short, incremental complement to that work and is independent of the rest of the paper.
+\paragraph{Relation to prior work.} For $n = 2$ and $q \in [0,1]$ the conjecture was already known (see~\cite{SWTF2026} and the references there). For three qubits, Song and Chen~\cite[Prop.~3]{SongChen2026} prove that for every three-qubit state $\rho$ and all weights $a, b, c \ge 0$ with $a + b + c = 1$, the operator $a\,\rho_{AB}\otimes I_C + b\,\rho_{AC}\otimes I_B + c\,I_A\otimes\rho_{BC}$ is majorized by the same expression evaluated at $|000\rangle\langle 000|$. With $a = b = c = \frac{1}{3}$ this is $T_1(\rho) \prec T_1(|000\rangle\langle 000|)$ at $n = 3$; since the other sectors at $n = 3$ are trivial or follow from the mixed-unitary argument of Corollary~\ref{cor:full-reduction}(3), the case $(n, d) = (3, 2)$, $q \in [0,1]$, of~\eqref{eq:depol-conj} follows, although this consequence is not stated in~\cite{SongChen2026}. Song and Chen treat only three qubits and do not consider $n = 4$. Their proof (a spin flip, Weyl monotonicity against a diagonal operator built from the single-qubit marginals, and the polygon inequalities) follows the same pattern as Case~2 of our proof of Theorem~\ref{thm:T2-maj}, which adapts it to the weight-two sector at $n = 4$; we do not know whether it can be adapted to the open weight-one sector at $n = 4$.
+
+\paragraph{Side results.} Section~\ref{sec:werner-bell} computes the decomposability threshold $t^* = 3/7$ of the Choi matrix of $\Phi = T_2 - T_1$ and an explicit PPT state attaining it; the interpretation in terms of indecomposable positive maps and bound entanglement is conditional on the open positivity Conjecture~\ref{conj:Phi-pos}. The supplementary Appendix~\ref{app:fock}, which is independent of the rest of the paper and can be omitted without affecting it, proves the Fock-state case of a Wigner-negativity conjecture of Gagatsos~\cite{Gagatsos2026}; it is a short, incremental complement to that work.
 
 \paragraph{Computer checks.} All exact finite computations used in the proofs (vertex enumeration, subset minima, the $256\times 256$ Choi matrix, polynomial identities, interval evaluations) are carried out by the script \texttt{certify\_main.py} using integers, rationals, SymPy and outward-rounded interval arithmetic. Separately, the Lean~4 file \texttt{GC2\_FourQubitMajorization.lean} checks the arithmetic side conditions listed in Table~\ref{tab:lean}; it does \emph{not} formalize the spectral-theoretic parts of the proofs.
 
@@ -63,7 +65,7 @@ shows that sectorwise majorization $T_m(\rho) \prec T_m(|0^n\rangle\langle 0^n|)
 Let $Y = \begin{psmallmatrix} 0 & -i \\ i & 0 \end{psmallmatrix}$ and define on $n = 4$ qubits the spin flip $\tilde{X} := Y^{\otimes 4} X^T Y^{\otimes 4}$ for $X \in M_{16}(\mathbb{C})$. Note $(Y^{\otimes 4})^T = Y^{\otimes 4}$, $(Y^{\otimes 4})^2 = I_{16}$, and $Y^{\otimes 4}$ has real entries in $\{-1, 0, +1\}$.
 
 \begin{lemma}[Four-qubit spin-flip identities]\label{lem:spinflip}
-For every $X \in M_{16}(\mathbb{C})$:
+For every $X \in M_{16}(\mathbb{C})$ (cf.~\cite[Eq.~(31)]{SongChen2026} for the three-qubit analogue of~\eqref{eq:id-recon}):
 \begin{align}
   T_2(X) + X + \Tr(X)I_{16} &= T_1(X) + T_3(X) + \tilde{X}, \label{eq:id-recon}\\
   T_2(X) - T_2(\tilde{X}) &= 3\bigl(T_3(X) - 2\Tr(X)I_{16}\bigr), \label{eq:id-antisym}\\
@@ -230,9 +232,9 @@ Lean theorem & What is checked & Not checked in Lean \\
 
 \appendix
 
-\section{Fock States and Gagatsos's Wigner-Negativity Conjecture}\label{app:fock}
+\section[Supplementary: Fock States and Gagatsos's Conjecture]{Supplementary: Fock States and Gagatsos's\\ Wigner-Negativity Conjecture}\label{app:fock}
 
-This appendix is independent of the rest of the paper and is incremental relative to~\cite{Gagatsos2026}, which formulates the conjecture below and discusses Fock states (including the closed form $\|W_{|1\rangle}\|_{L^1} = 4/\sqrt{e} - 1$). We record a complete argument for all Fock states.
+This appendix is supplementary material: it is independent of the rest of the paper and is incremental relative to~\cite{Gagatsos2026}, which formulates the conjecture below and discusses Fock states (including the closed form $\|W_{|1\rangle}\|_{L^1} = 4/\sqrt{e} - 1$). We record a complete argument for all Fock states.
 
 Gagatsos~\cite{Gagatsos2026} conjectured a phase-space refinement of the Lieb--Solovej Wehrl-entropy theorem~\cite{Lieb1978,LiebSolovej2014}: for every pure single-mode state $\psi$,
 \begin{equation}\label{eq:gagatsos-conj}
@@ -268,6 +270,11 @@ The author used large language models for literature search, for exploring candi
 Z.~Song, X.~Wang, M.~Tomamichel, and K.~Fang,
 \emph{Approximate majorization and high-order capacity of quantum depolarizing channels},
 arXiv:2609.37240 (2026).
+
+\bibitem{SongChen2026}
+Z.~Song and L.~Chen,
+\emph{A counterexample to the strong spin alignment conjecture},
+J.\ Math.\ Phys.\ \textbf{67}, 112202 (2026), doi:10.1063/5.0347174, arXiv:2603.25410.
 
 \bibitem{Gagatsos2026}
 C.~N.~Gagatsos,

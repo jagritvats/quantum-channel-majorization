@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use these verification artifacts or the results, please cite the manuscript given under preferred-citation."
 title: "The Weight-Two Erasure Sector of the Four-Qubit Depolarizing Majorization Conjecture: manuscripts and verification code"
-version: "1.0.0"
-date-released: "2026-11-29"
+version: "1.1.0"
+date-released: "2026-12-05"
 license: MIT
 type: software
 authors:
@@ -31,6 +31,6 @@ preferred-citation:
       affiliation: "Independent Researcher, Bengaluru, India"
       orcid: "https://orcid.org/0009-0007-6256-031X"
   year: 2026
-  month: 11
+  month: 12
   notes: "Manuscript; source and verification code at https://github.com/jagritvats/quantum-channel-majorization"
   url: "https://github.com/jagritvats/quantum-channel-majorization"

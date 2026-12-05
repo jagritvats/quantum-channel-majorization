@@ -12,7 +12,7 @@ This repository holds two manuscripts and the exact computations behind them:
 
 ## Main manuscript: what is proved and what is open
 
-For $q \in [0,1]$, the four-qubit output $\mathcal{D}_{q,2}^{\otimes 4}(\rho)$ is a nonnegative combination of the erasure operators $T_m(\rho) = \sum_{|S|=m} (\operatorname{Tr}_S \rho) \otimes I_S$, $m = 0,\dots,4$. The majorization conjecture of Song, Wang, Tomamichel and Fang (`arXiv:2609.37240`, stated for $q \in [0,1]$) would follow from the five sector statements $T_m(\rho) \prec T_m(|0000\rangle\langle 0000|)$.
+For $q \in [0,1]$, the four-qubit output $\mathcal{D}_{q,2}^{\otimes 4}(\rho)$ is a nonnegative combination of the erasure operators $T_m(\rho) = \sum_{|S|=m} (\operatorname{Tr}_S \rho) \otimes I_S$, $m = 0,\dots,4$. The majorization conjecture of Song, Wang, Tomamichel and Fang (`arXiv:2609.37240`, stated there for $q \in [-1/3, 1]$ at $d = 2$, i.e. their $0 \le p \le 4/3$) would follow for $q \in [0,1]$ from the five sector statements $T_m(\rho) \prec T_m(|0000\rangle\langle 0000|)$.
 
 | Sector | Status |
 |---|---|
@@ -21,12 +21,12 @@ For $q \in [0,1]$, the four-qubit output $\mathcal{D}_{q,2}^{\otimes 4}(\rho)$ i
 | **$m = 2$** | **new result (Theorem 3.1):** $T_2(\rho) \prec \operatorname{diag}(6, 3^4, 1^6, 0^5)$ for every four-qubit $\rho$ |
 | $m = 1$ | **open**; equivalent to $\operatorname{Tr}((T_1(\rho) - I_{16})_+) \le 3$ (Conjecture 3.3) |
 
-So the four-qubit conjecture is **not** claimed; it is reduced to the single scalar inequality for $T_1$. A spin-flip identity transfers every statement from $q \in [0,1]$ to $q \in [-1/3, 0)$; the negative range is an extension, not part of the conjecture as stated.
+So the four-qubit conjecture is **not** claimed; it is reduced to the single scalar inequality for $T_1$. A spin-flip identity transfers every statement from $q \in [0,1]$ to $q \in [-1/3, 0)$, so the reduction covers the whole range in which the conjecture is stated.
 
 Other content of the main manuscript:
 - **Marginal operator inequalities (all $n$):** $T_1(\rho) \succeq \frac{n}{2}\rho$ (standard) and $(n-1)\operatorname{Tr}(\rho) I - T_{n-1}(\rho) + \rho \succeq 0$, plus three four-qubit spin-flip identities.
 - **Decomposability threshold (conditional interpretation):** the Choi matrix of $\Phi = T_2 - T_1$ satisfies $t^* = 3/7$, with explicit primal operators and a PPT state $\sigma_{\mathrm{PPT}}$ attaining it. Whether $\Phi$ is a positive map is **open** (Conjecture 4.1). Only if it is positive is $\Phi$ an indecomposable positive map and $\sigma_{\mathrm{PPT}}$ bound entangled. Unconditionally: either $\Phi$ is not positive or $\sigma_{\mathrm{PPT}}$ is entangled.
-- **Appendix A:** the Fock-state case of Gagatsos's Wigner-negativity conjecture (`arXiv:2611.30969`), $\|W_{|n\rangle}\|_{L^1} < \mathcal{A}_{1/2}(|n\rangle)$ for all $n \ge 1$. This is an incremental complement to that paper, independent of the rest.
+- **Appendix A (supplementary):** the Fock-state case of Gagatsos's Wigner-negativity conjecture (`arXiv:2611.30969`), $\|W_{|n\rangle}\|_{L^1} < \mathcal{A}_{1/2}(|n\rangle)$ for all $n \ge 1$. This is an incremental complement to that paper, independent of the rest.
 
 ## Companion note: summary
 
