@@ -1,7 +1,8 @@
 # The Weight-Two Erasure Sector of the Four-Qubit Depolarizing Majorization Conjecture
 
 **Author:** Jagrit Vats (Independent Researcher, Bengaluru, India · [ORCID 0009-0007-6256-031X](https://orcid.org/0009-0007-6256-031X) · [github.com/jagritvats](https://github.com/jagritvats))  
-**Repository:** [github.com/jagritvats/quantum-channel-majorization](https://github.com/jagritvats/quantum-channel-majorization)
+**Repository:** [github.com/jagritvats/quantum-channel-majorization](https://github.com/jagritvats/quantum-channel-majorization)  
+**Archive:** [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24866749.svg)](https://doi.org/10.5281/zenodo.24866749) (v1.1.0)
 
 This repository holds two manuscripts and the exact computations behind them:
 
